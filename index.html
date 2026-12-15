@@ -43,7 +43,7 @@
           '<b style="font-size:17px">STUDY OS non è riuscita ad avviarsi</b><p style="margin:8px 0">I tuoi dati non sono stati toccati.</p>';
         if (missing.length) h += '<p style="margin:8px 0"><b>File non trovati (' + missing.length + '):</b></p><ul style="margin:0 0 8px 18px;padding:0">' +
           missing.slice(0, 8).map(function (m) { return '<li>' + esc(m.replace(location.origin, '')) + '</li>'; }).join('') + '</ul>' +
-          '<p style="margin:8px 0">Probabilmente non è stata caricata tutta la cartella: su Netlify trascina la cartella <b>02_APPLICAZIONE</b> intera (deve contenere <b>index.html</b> e le cartelle <b>js</b> e <b>assets</b>).</p>';
+          '<p style="margin:8px 0">Probabilmente non sono stati pubblicati tutti i file: su GitHub il repository <b>STUDY_OS</b> deve contenere <b>index.html</b> e le cartelle <b>js</b> e <b>assets</b>. Se l’hai appena aggiornato, riprova tra un minuto.</p>';
         if (errors.length || extra) h += '<p style="margin:8px 0"><b>Errori:</b></p><ul style="margin:0 0 8px 18px;padding:0">' +
           errors.concat(extra ? [extra] : []).slice(0, 6).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
         if (!missing.length) h += '<p style="margin:8px 0">Su iPad/iPhone: aggiorna iPadOS/iOS se è molto vecchio, e controlla che in <i>Impostazioni → Safari</i> non sia attivo “Blocca tutti i cookie”.</p>';

@@ -22,20 +22,22 @@ Applicazione personale per seguire il piano di studio della sessione invernale
 > altrimenti vedrai un archivio vuoto: i dati non sono persi, sono nell'altro.
 > **Se sposti la cartella** e apri l'app con doppio clic, alcuni browser la considerano un indirizzo nuovo:
 > prima di spostarla fai **Dati → Esporta backup**, dopo lo spostamento **Importa backup… → Unisci**.
-> La versione su Netlify (iPad, iPhone) non è toccata dallo spostamento.
+> La versione online (iPad, iPhone) non è toccata dallo spostamento.
 
 ### Su iPad e iPhone
 Safari non può aprire file locali come pagina web: l'app deve stare a un indirizzo web **https**.
-L'app è pubblicata su **Netlify** all'indirizzo **https://study-os-4n1v.netlify.app/**.
+L'app è pubblicata con **GitHub Pages** all'indirizzo **https://senatoresalvatore20-boop.github.io/STUDY_OS/**.
 
 1. Su iPad (e iPhone) apri quell'indirizzo in **Safari** → **Condividi → Aggiungi alla schermata Home**.
 2. Apri l'app **sempre dall'icona**: si apre a tutto schermo, funziona **anche senza internet**
    (dopo la prima apertura) e Safari non ne cancella i dati.
 
 **Come arrivano gli aggiornamenti** (dal 15 dicembre 2026):
-- La cartella `02_APPLICAZIONE` è salvata con **Git** sul PC e copiata nel repository **privato** GitHub `STUDY_OS`.
-- Netlify è collegato a quel repository: ogni modifica inviata su GitHub viene pubblicata da sola in circa un minuto,
-  **allo stesso indirizzo**. Non serve più trascinare la cartella su Netlify e non c'è un link nuovo da rimettere sull'iPad.
+- La cartella `02_APPLICAZIONE` è salvata con **Git** sul PC e copiata nel repository GitHub `STUDY_OS`
+  (pubblico: contiene solo l'app, mai i tuoi dati).
+- GitHub Pages pubblica quel repository: ogni modifica inviata su GitHub è online da sola in 1–2 minuti,
+  **allo stesso indirizzo**. Non c'è niente da trascinare e nessun link nuovo da rimettere sull'iPad.
+- LifeOS sta sullo stesso indirizzo di base (`senatoresalvatore20-boop.github.io`): le due app non si toccano i dati.
 - L'aggiornamento arriva alla riapertura dell'app (se non lo vedi, chiudila del tutto e riaprila).
   I dati sui dispositivi non vengono toccati.
 - Git conserva la storia di tutte le modifiche: una modifica sbagliata si può annullare tornando alla versione precedente.
@@ -65,7 +67,7 @@ Regola semplice: **un dispositivo “attivo” alla volta**, e quando cambi disp
 hai registrato qualcosa su entrambi i dispositivi non perdi niente. “Sostituisci” invece rimpiazza tutto: usalo solo
 se vuoi davvero copiare un dispositivo sull'altro. Prima di ogni importazione l'app salva comunque un'istantanea.
 
-Se usi l'app su iPad anche dal PC tramite l'indirizzo Netlify, ricorda che è comunque un archivio separato
+Se usi l'app anche dal PC tramite l'indirizzo online (github.io), ricorda che è comunque un archivio separato
 da quello aperto con doppio clic su `index.html`.
 
 ---
