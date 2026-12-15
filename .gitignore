@@ -1,0 +1,11 @@
+# Dati personali: i backup e i report restano solo sul PC (03_DATI, 04_REPORT), mai su GitHub
+studyos-backup_*.json
+*report*.json
+*.pdf
+
+# File di sistema e degli editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.claude/settings.local.json

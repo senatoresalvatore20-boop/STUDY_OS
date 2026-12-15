@@ -1,0 +1,259 @@
+# STUDY OS – Guida all'uso
+
+Applicazione personale per seguire il piano di studio della sessione invernale
+(16 dicembre 2026 – 24 febbraio 2027): Meccanica Razionale, Termodinamica, Disegno.
+
+---
+
+## 1. Avviare l'app
+
+### Sul computer
+- **Modo più semplice:** apri `02_APPLICAZIONE/index.html` con doppio clic (Chrome, Edge, Firefox o Safari).
+  Funziona senza internet e senza installare nulla.
+- **Con un piccolo server locale** (consigliato se vuoi anche l'uso offline “come app”):
+  apri un terminale **dentro la cartella `02_APPLICAZIONE`** (in Esplora file: tasto destro → *Apri nel terminale*) e scrivi
+  ```
+  python -m http.server 8765
+  ```
+  poi apri `http://localhost:8765`. Funziona ovunque si trovi la cartella.
+
+> I dati vengono salvati **nel browser** con cui apri l'app e sono legati all'indirizzo usato.
+> Usa sempre lo stesso browser e lo stesso modo di apertura (doppio clic *oppure* server),
+> altrimenti vedrai un archivio vuoto: i dati non sono persi, sono nell'altro.
+> **Se sposti la cartella** e apri l'app con doppio clic, alcuni browser la considerano un indirizzo nuovo:
+> prima di spostarla fai **Dati → Esporta backup**, dopo lo spostamento **Importa backup… → Unisci**.
+> La versione su Netlify (iPad, iPhone) non è toccata dallo spostamento.
+
+### Su iPad e iPhone
+Safari non può aprire file locali come pagina web: l'app deve stare a un indirizzo web **https**.
+Il modo consigliato è **Netlify** (gratis, non si installa niente, si fa tutto dal browser del PC):
+
+1. Sul PC apri **app.netlify.com/drop** e crea un account gratuito (senza account il sito viene cancellato dopo poco).
+2. Trascina nella pagina la cartella **`02_APPLICAZIONE`**. Dopo qualche secondo hai un indirizzo
+   tipo `https://nome-a-caso.netlify.app` (in *Site configuration → Change site name* puoi renderlo più facile).
+3. Su iPad (e iPhone) apri quell'indirizzo in **Safari** → **Condividi → Aggiungi alla schermata Home**.
+4. Apri l'app **sempre dall'icona**: si apre a tutto schermo, funziona **anche senza internet**
+   (dopo la prima apertura) e Safari non ne cancella i dati.
+
+Altre strade, meno comode:
+- **GitHub Pages**: va bene se hai già un account GitHub; non serve installare GitHub, si caricano i file dal sito.
+- **Server sul PC nella rete di casa** (`--bind 0.0.0.0`, poi `http://<IP-del-PC>:8765` da iPad):
+  solo con il PC acceso, niente uso offline, lo schermo non resta acceso durante il timer.
+- **Pagina su claude.ai (artifact): sconsigliata**, perché lì i download (backup) sono bloccati e la memoria non è garantita.
+
+**Aggiornare l'app** dopo una modifica ai file: su Netlify apri il sito → **Deploys** → trascina di nuovo la cartella
+`02_APPLICAZIONE`. I dati sui dispositivi non vengono toccati; l'aggiornamento arriva alla riapertura
+(se non lo vedi, chiudi del tutto l'app e riaprila).
+
+> Chi ha l'indirizzo può aprire l'app (la struttura del piano), **non i tuoi dati**: quelli stanno solo nei tuoi dispositivi.
+
+### PC e iPad insieme: salvare e caricare i dati
+Ogni dispositivo (e ogni browser) ha **il proprio archivio**: non c'è sincronizzazione automatica.
+Regola semplice: **un dispositivo “attivo” alla volta**, e quando cambi dispositivo passi i dati.
+
+**Dal PC all'iPad** (per esempio prima di partire):
+1. PC: **Dati → Esporta backup** → salva il file `studyos-backup_….json` in iCloud Drive (o OneDrive, o mandalo a te stesso per mail).
+2. iPad: **Dati → Importa backup…** → scegli il file da *File* → **Unisci**.
+
+**Dall'iPad al PC** (al ritorno):
+1. iPad: **Dati → Esporta backup** → si apre il menu Condividi → **Salva su File** → iCloud Drive (oppure AirDrop/Mail).
+2. PC: **Dati → Importa backup…** → scegli il file → **Unisci**.
+
+“Unisci” non cancella nulla: per ogni elemento tiene la versione modificata più di recente, quindi anche se
+hai registrato qualcosa su entrambi i dispositivi non perdi niente. “Sostituisci” invece rimpiazza tutto: usalo solo
+se vuoi davvero copiare un dispositivo sull'altro. Prima di ogni importazione l'app salva comunque un'istantanea.
+
+Se usi l'app su iPad anche dal PC tramite l'indirizzo Netlify, ricorda che è comunque un archivio separato
+da quello aperto con doppio clic su `index.html`.
+
+---
+
+## 2. Le sezioni
+
+| Sezione | A cosa serve |
+|---|---|
+| **Dashboard** | Conti alla rovescia degli esami, completamento, ore previste e svolte, stato delle materie, grafici, prime voci da ripassare. |
+| **Oggi** | Le attività del giorno con orari, argomenti, tracce e tavole; registrazione rapida e dettagliata. |
+| **Calendario** | Vista mese, settimana e giorno; filtri per materia; un tocco su un'attività apre il registro. |
+| **Ripasso** | Coda di ripetizione dilazionata con priorità, ripasso attivo serale (regola 1-3-7), intervalli modificabili. |
+| **Simulazioni** | Timer delle prove d'esame, voto, storico, riepilogo e grafico tempo/voto; esporta e importa JSON. |
+| **Statistiche** | Ore previste/effettive, completamento giornaliero e settimanale, avanzamento per materia, comprensione nel tempo, argomenti problematici, distribuzione del tempo, recuperi e attività saltate. |
+| **Materie** | Esami, fasi, argomenti con semaforo verde/giallo/rosso e importanza; tracce di Meccanica con il voto; stato delle 8 tavole; verifiche da fare. |
+| **Advisor** | Report per Claude (testo da incollare o JSON) e storico dei report importati. |
+| **Piano** | Modifiche al piano (disattivabili e riattivabili), date reali degli esami, confronto originale/effettivo, fasi, scenari e regole. |
+| **Metodo** | Strategia, tipi di sessione, procedure dell'Es.1 e dell'Es.2, errori tipici, tattiche d'esame, metodo per le tavole. |
+| **Dati** | Backup, ripristino, istantanee automatiche, tema chiaro/scuro, registro delle operazioni, azzeramento. |
+
+---
+
+## 3. La giornata tipo
+
+1. Apri **Oggi**. L'attività in corso è evidenziata.
+2. Finita un'attività tocca **Completata**, **Parziale** o **Non completata**.
+   - *Completata* registra il tempo previsto.
+   - *Parziale* apre subito il registro, per indicare quanto hai fatto.
+   - Se cambi uno stato già registrato, l'app chiede conferma.
+3. Tocca **Registro** per i dettagli:
+   tempo effettivo, comprensione da 1 a 5, difficoltà, note, argomenti da riprendere, esercizi non riusciti.
+   - **Svolta il**: se l'hai fatta in un giorno diverso da quello previsto, cambia la data:
+     l'attività conta come *recuperata* e le ore vanno su quel giorno.
+   - Se chiudi senza salvare, la **bozza** resta e te la ripropone alla riapertura.
+4. La sera apri **Ripasso**: argomenti di 1, 3 e 7 giorni prima e coda per priorità.
+   Dopo un ripasso tocca **Ripassato** e dai un voto da 1 a 5.
+5. Ogni 2–3 giorni: **Dati → Esporta backup** (la dashboard te lo ricorda).
+
+---
+
+## 4. Piano originale e piano modificato
+
+- Il piano del PDF (`01_PIANO ORIGINALE/Piano di studio.pdf`) è trascritto in
+  `js/data/plan-data.js` ed è **in sola lettura**: l'app non può modificarlo.
+- Ogni cambiamento è una **modifica registrata**:
+  - **Pianificazione** su un'attività → *Sposta* (data e orario), *Modifica* (titolo, orario, note), *Togli dal piano*;
+  - **Aggiungi attività** nel registro del giorno;
+  - **Piano → Date d'esame → Imposta data** (per esempio quando saprai la data dell'orale di Termodinamica).
+- In **Piano** trovi tutte le modifiche, con data e motivo: puoi **disattivarle** e **riattivarle**,
+  e confrontare ore e attività tra piano originale e piano effettivo.
+- Le modifiche non vengono mai applicate da sole: gli **scenari alternativi** del piano
+  (Piano B, orale di Termodinamica dopo il 13, ecc.) sono descritti in Piano e si applicano a mano.
+
+### Modifiche già presenti al primo avvio
+Le hai chieste tu il 14 dicembre; sono modifiche normali, disattivabili:
+- **sabato 26 dicembre**: 3 ore, simulazione su una traccia 2023 di riserva;
+- **sabato 2 gennaio**: 3 ore, recupero di una simulazione saltata in montagna oppure una traccia 2023 di riserva.
+
+---
+
+## 5. Ripasso intelligente
+
+Un argomento entra in coda quando:
+- lo studi in un'attività registrata con il livello di comprensione;
+- lo segni “da riprendere”;
+- un'attività su quell'argomento resta parziale o non completata.
+
+**Scadenze:** intervalli di 1, 3, 7, 14, 30 giorni (modificabili in Ripasso).
+Dopo ogni ripasso: voto 4–5 → intervallo successivo; 3 → stesso intervallo; 1–2 → si ricomincia dal primo.
+
+**Priorità (0–100)**, somma di:
+| Fattore | Peso massimo |
+|---|---|
+| Ritardo sulla scadenza | 30 |
+| Comprensione bassa | 25 |
+| Segnalazioni “da riprendere” ed esercizi non riusciti | 20 |
+| Importanza dell'argomento per l'esame (modificabile in Materie) | 15 |
+| Attività non completate | 10 |
+| Esame della materia entro 7 giorni | +10 |
+
+Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
+
+---
+
+## 5 bis. Simulazioni d'esame
+
+**Avviare**
+- Nel registro del giorno e nella dashboard, ogni attività di tipo *Simulazione* ha il pulsante **Start**.
+- Scegli la durata: **2 ore** (predefinita), la durata del piano, 1 ora o un numero di minuti. Controlla prova e traccia, poi premi **Avvia**.
+- In **Simulazioni → Nuova simulazione libera** puoi cronometrare una prova fuori dal piano.
+- Una sola prova alla volta.
+
+**Durante la prova** (pagina del timer)
+- Tempo rimanente in grande, ora di fine prevista, tempo trascorso.
+- Il tempo è calcolato dall'**orario di inizio salvato**: resta corretto se chiudi la pagina, la ricarichi, blocchi lo schermo o cambi scheda.
+- **Avvisi** a 30 e 10 minuti dalla fine e alla scadenza: suono, vibrazione (dove disponibile) e messaggio in alto. L'orologio diventa arancione sotto i 30 minuti e rosso sotto i 10.
+- **Esercizio finito**: registra il tempo parziale (Es.1, Es.2, …).
+- **Consegna**: chiede conferma e registra i minuti effettivi.
+- **A scadenza** la prova si chiude da sola e registra la durata piena (120 minuti con la durata predefinita).
+- Non c'è pausa. Se devi fermarti davvero: **Interrompi…** ferma il tempo e sposta la fine; l'interruzione viene registrata e la prova risulta **con interruzioni**. Poi **Riprendi**.
+- **Annulla la prova…** la elimina (con conferma).
+
+**Dopo la prova**
+- Lo stato diventa **Da correggere**: lo vedi nel registro del giorno, nella dashboard e nel calendario.
+- **Inserisci voto**: voto totale 0–30 (con *e lode* se 30), punteggi per esercizio (facoltativi), traccia svolta, tipo di errore principale (concettuale, calcolo, impostazione, distrazione), note. Salvato il voto, lo stato diventa **Corretta**.
+- L'attività del piano viene segnata come **completata** con il tempo effettivo.
+
+**Storico e grafico** (sezione Simulazioni)
+- In alto: simulazioni svolte, tempo medio, voto medio, ultimo voto, miglior voto, quante sono da correggere.
+- Grafico: tempo effettivo (barre blu, asse sinistro 0–180 min), voto (linea arancione, asse destro 0–30), media mobile del tempo sulle ultime 3 prove (tratteggiata), linee a 18 e al tuo **obiettivo di voto** (impostabile sopra il grafico). Passa sopra o tocca una colonna per tutti i dettagli.
+- Tabella: data, traccia, tempo effettivo, tempi per esercizio, voto, errore, note. Da qui modifichi un voto o elimini una prova (con conferma).
+- **Esporta JSON / Importa JSON**: solo le simulazioni. All'importazione quelle già presenti non vengono duplicate. Le simulazioni sono comprese anche nel backup completo e nel report per Claude.
+
+**iPad (Safari): limiti da sapere**
+- Con lo schermo bloccato o l'app in background Safari sospende la pagina: un avviso che cade in quel momento compare, con il suono, **appena riapri la pagina**. Il tempo resta comunque esatto e la chiusura a scadenza registra l'ora giusta.
+- Il suono si attiva solo dopo un tocco sulla pagina (lo fa già il pulsante Avvia). Tieni l'iPad non silenziato.
+- Con la pagina del timer aperta lo schermo resta acceso (iPadOS 16.4 o successivo).
+
+---
+
+## 6. AI Study Advisor
+
+1. Scegli il periodo (tutto il piano, ultimi 7 giorni, settimana corrente o date a scelta).
+2. **Copia testo per Claude** e incollalo nella chat: contiene totali, materie, attività svolte e non svolte,
+   difficoltà, argomenti da recuperare, coda di ripasso, modifiche al piano, tavole e una richiesta già scritta.
+3. Scarica anche il **.json** e conservalo (per esempio in `04_REPORT`).
+4. Più avanti, **Importa report** per vedere il confronto con il report precedente.
+   Lo stesso report importato due volte viene riconosciuto e ignorato.
+
+---
+
+## 7. Dati e sicurezza
+
+- Salvataggio automatico a ogni azione, nel browser (localStorage). I dati restano dopo la chiusura.
+- **Istantanee automatiche:** una al giorno (copia dei dati prima del primo salvataggio della giornata)
+  e una prima di ogni ripristino, unione o azzeramento. Si conservano le ultime 10.
+- **Nessuna cancellazione senza conferma:** eliminare una registrazione, un ripasso o un report importato,
+  disattivare una modifica, ripristinare o azzerare chiedono sempre conferma; l'azzeramento due volte.
+- Le eliminazioni sono “segnate” e non cancellate fisicamente: così un'unione di backup
+  non fa ricomparire ciò che avevi eliminato.
+- Se i dati salvati risultano illeggibili, l'app non li sovrascrive: ne conserva una copia tra le istantanee.
+- Due finestre aperte insieme si aggiornano a vicenda.
+- **Safari (iPad):** se una pagina web non viene aperta per molte settimane Safari può cancellarne i dati;
+  aggiungere l'app alla schermata Home e fare backup regolari evita il problema.
+- Il backup (`studyos-backup_….json`) contiene tutto; salvalo per esempio in `03_DATI`.
+
+---
+
+## 8. Scelte di trascrizione (da sapere)
+
+- **Attività senza orario nel piano** (per esempio il ripasso serale dal 21 al 23 dicembre, i pomeriggi in montagna,
+  diversi giorni dal 9 al 18 gennaio): compaiono come “senza orario”. Se il piano indica la durata la uso,
+  altrimenti valgono **0 ore** nei conteggi. Per questo le ore della fase 4 risultano ~35 invece delle ~62 dichiarate.
+- **Ore dichiarate e ore calcolate:** il PDF conta le ore “lorde” (per esempio 9–13 e 14–19 = 9 h, pause comprese);
+  l'app somma i blocchi effettivi. Fase 1: ~72 h dichiarate, 67,75 h calcolate.
+- **24 dicembre:** la correzione dopo la simulazione inizia alle 11:30, l'ora di fine non è indicata.
+- **Fase 3:** la fascia 18:45–19:45 è divisa in 18:45–19:10 (correzione, 25 min) e 19:10–19:45 (Es.2, 35 min).
+- **Fase 4:** il primo argomento del giorno è il Modulo A, il secondo il Modulo B;
+  il 14 e il 15 gennaio c'è un solo argomento, usato per entrambi.
+- **16 gennaio:** l'interrogazione orale simulata conta 60 minuti.
+- **Disegno:** le due lezioni numerate “9” nel piano sono “9” (catene) e “9 bis” (derivazione e integrazione grafica).
+- **Importanza degli argomenti:** Es.1 = priorità indicata nel piano; Es.2 = frequenza e tendenza indicate nel piano;
+  per gli altri “alta” finché non la cambi tu in Materie.
+- **Orale di Termodinamica:** data incerta, impostata al 13 gennaio (“dal 13 in poi”) finché non la cambi in Piano.
+- Le frasi del piano “con me” / “ti preparo io” sono riportate come “con Claude”.
+
+---
+
+## 9. Struttura dei file
+
+```
+02_APPLICAZIONE/
+├── index.html              pagina dell'app
+├── manifest.webmanifest    installazione su schermata Home
+├── sw.js                   uso offline (solo se servita via http/https)
+├── GUIDA.md                questa guida
+├── assets/                 stile e icone
+├── js/
+│   ├── core/util.js        date (fuso Europe/Rome, aritmetica senza problemi di ora legale), formati
+│   ├── data/plan-data.js   trascrizione del piano originale (sola lettura)
+│   ├── core/store.js       salvataggio, backup, istantanee, unione dei dati
+│   ├── core/engine.js      piano effettivo = originale + modifiche; stati delle attività
+│   ├── core/review.js      ripasso dilazionato e priorità
+│   ├── core/stats.js       statistiche
+│   ├── core/sim.js         simulazioni: tempo da orari salvati, avvisi, voto, esporta/importa
+│   ├── core/report.js      report per Claude
+│   ├── ui/                 componenti, grafici, moduli di registrazione
+│   ├── views/              le sezioni dell'app (views/sim.js: timer e storico delle simulazioni)
+│   └── app.js              avvio e navigazione
+└── tests/index.html        test automatici (apri nel browser: 39 controlli)
+```
+
+Per aggiornare l'app servita online dopo una modifica ai file, cambia `VERSION` in `sw.js`.

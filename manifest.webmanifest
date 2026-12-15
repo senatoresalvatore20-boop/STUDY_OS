@@ -1,0 +1,16 @@
+{
+  "name": "STUDY OS",
+  "short_name": "STUDY OS",
+  "description": "Piano di studio della sessione invernale: registro, ripasso, statistiche.",
+  "lang": "it",
+  "start_url": "./index.html#/day",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#123f86",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

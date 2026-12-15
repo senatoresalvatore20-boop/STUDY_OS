@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123f86"/>
+      <stop offset="1" stop-color="#0a2552"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#8aa0ff" stroke-width="24" stroke-linecap="round" stroke-dasharray="370.3 911.5" transform="rotate(-82.0 256 256)"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#f39a4f" stroke-width="24" stroke-linecap="round" stroke-dasharray="370.3 911.5" transform="rotate(38.0 256 256)"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#45c9c4" stroke-width="24" stroke-linecap="round" stroke-dasharray="370.3 911.5" transform="rotate(158.0 256 256)"/>
+  <path fill="#f3f6ff" fill-rule="evenodd" d="M237.5 135.4 L239.5 106.9 L272.5 106.9 L274.5 135.4 L300.3 142.3 L316.3 118.7 L344.8 135.1 L332.3 160.8 L351.2 179.7 L376.9 167.2 L393.3 195.7 L369.7 211.7 L376.6 237.5 L405.1 239.5 L405.1 272.5 L376.6 274.5 L369.7 300.3 L393.3 316.3 L376.9 344.8 L351.2 332.3 L332.3 351.2 L344.8 376.9 L316.3 393.3 L300.3 369.7 L274.5 376.6 L272.5 405.1 L239.5 405.1 L237.5 376.6 L211.7 369.7 L195.7 393.3 L167.2 376.9 L179.7 351.2 L160.8 332.3 L135.1 344.8 L118.7 316.3 L142.3 300.3 L135.4 274.5 L106.9 272.5 L106.9 239.5 L135.4 237.5 L142.3 211.7 L118.7 195.7 L135.1 167.2 L160.8 179.7 L179.7 160.8 L167.2 135.1 L195.7 118.7 L211.7 142.3 Z M186.0 256.0 a70.0 70.0 0 1 0 140.0 0 a70.0 70.0 0 1 0 -140.0 0 Z"/>
+  <path fill="#f39a4f" d="M256 306 C226 306 208 286 210 262 C212 238 236 224 242 200 C256 212 262 228 258 244 C268 236 274 224 274 212 C294 230 302 250 302 268 C302 290 284 306 256 306 Z"/><path fill="#ffd27a" d="M256 302 C241 302 232 291 234 278 C236 265 248 258 251 244 C264 254 278 268 278 282 C278 294 269 302 256 302 Z"/>
+</svg>
