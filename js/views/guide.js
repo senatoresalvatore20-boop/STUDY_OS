@@ -37,7 +37,8 @@
 <li>I dati restano nel browser anche chiudendolo. Ogni giorno viene salvata un’istantanea automatica (ultime 10).</li>
 <li>Ogni dispositivo e ogni browser ha il suo archivio: non c’è sincronizzazione automatica. Usa un dispositivo “attivo” alla volta e, quando cambi, passa i dati: <b>Dati → Esporta backup</b> su quello aggiornato (su iPad/iPhone si apre il menu Condividi: <b>Salva su File</b> → iCloud Drive), poi sull’altro <b>Dati → Importa backup… → Unisci</b>.</li>
 <li>“Unisci” non cancella nulla: per ogni elemento tiene la versione più recente. Prima di ogni importazione viene salvata un’istantanea.</li>
-<li>Per usarla su iPad o iPhone l’app deve stare a un indirizzo https (consigliato Netlify, vedi GUIDA.md). Aprila in Safari → Condividi → <b>Aggiungi alla schermata Home</b> e usala sempre dall’icona: funziona anche offline e Safari non ne cancella i dati.</li>
+<li>Su iPad e iPhone l’app è all’indirizzo <span class="mono">https://study-os-4n1v.netlify.app/</span>. Aprila in Safari → Condividi → <b>Aggiungi alla schermata Home</b> e usala sempre dall’icona: funziona anche offline e Safari non ne cancella i dati.</li>
+<li>Gli aggiornamenti dell’app arrivano da soli (GitHub → Netlify), sempre allo stesso indirizzo, alla riapertura. Non spostano i tuoi dati: per quelli serve il backup.</li>
 </ul>
 
 <h2>Scelte di trascrizione</h2>

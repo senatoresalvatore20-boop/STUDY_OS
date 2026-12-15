@@ -9,9 +9,14 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   Meccanica Razionale (MR), Termodinamica (TD), Disegno (DIS). Università: Unisa.
 - Tecnologia: HTML/CSS/JS senza framework, script classici (niente moduli), namespace globale `window.SOS`,
   dati in localStorage. Funziona sia aprendo `index.html` dal disco sia servita via http.
-- Pubblicata dall'utente su **Netlify** (trascinando la cartella `02_APPLICAZIONE`) e usata da iPad e iPhone
-  come app della schermata Home. Dopo ogni modifica ai file: aumentare `VERSION` in `sw.js` e dire all'utente
-  di ricaricare la cartella su Netlify (sito → Deploys → trascina la cartella).
+- `02_APPLICAZIONE` è un repository Git (ramo `main`) collegato al repository GitHub **privato**
+  `senatoresalvatore20-boop/STUDY_OS`. Netlify pubblica automaticamente ogni push su `main` all'indirizzo
+  **https://study-os-4n1v.netlify.app/** (dal 15/12/2026; il vecchio sito caricato a mano non si usa più),
+  usato da iPad e iPhone come app della schermata Home.
+- Dopo ogni modifica ai file: aumentare `VERSION` in `sw.js`, verificare, poi commit e push
+  (`git` è in `C:\Program Files\Git\cmd\git.exe`; l'accesso a GitHub è già salvato). Non serve più trascinare
+  la cartella su Netlify. Nome ed email dei commit sono impostati nella configurazione locale del repository.
+- I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
 - Test automatici: `tests/index.html` (39 test) da aprire nel browser, servito via http.
 

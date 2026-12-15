@@ -3,7 +3,7 @@
  * (per esempio installata sulla schermata Home dell'iPad). Non tocca i dati personali,
  * che restano in localStorage. Cambiare VERSION a ogni aggiornamento dei file.
  */
-const VERSION = 'studyos-v1.2.1';
+const VERSION = 'studyos-v1.2.2';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './assets/app.css', './assets/icon.svg', './assets/icon-180.png', './assets/icon-512.png',
   './js/core/util.js', './js/data/plan-data.js', './js/core/store.js', './js/core/engine.js', './js/core/review.js', './js/core/stats.js', './js/core/sim.js', './js/core/report.js',

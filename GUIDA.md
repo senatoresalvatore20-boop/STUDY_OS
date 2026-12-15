@@ -26,24 +26,26 @@ Applicazione personale per seguire il piano di studio della sessione invernale
 
 ### Su iPad e iPhone
 Safari non può aprire file locali come pagina web: l'app deve stare a un indirizzo web **https**.
-Il modo consigliato è **Netlify** (gratis, non si installa niente, si fa tutto dal browser del PC):
+L'app è pubblicata su **Netlify** all'indirizzo **https://study-os-4n1v.netlify.app/**.
 
-1. Sul PC apri **app.netlify.com/drop** e crea un account gratuito (senza account il sito viene cancellato dopo poco).
-2. Trascina nella pagina la cartella **`02_APPLICAZIONE`**. Dopo qualche secondo hai un indirizzo
-   tipo `https://nome-a-caso.netlify.app` (in *Site configuration → Change site name* puoi renderlo più facile).
-3. Su iPad (e iPhone) apri quell'indirizzo in **Safari** → **Condividi → Aggiungi alla schermata Home**.
-4. Apri l'app **sempre dall'icona**: si apre a tutto schermo, funziona **anche senza internet**
+1. Su iPad (e iPhone) apri quell'indirizzo in **Safari** → **Condividi → Aggiungi alla schermata Home**.
+2. Apri l'app **sempre dall'icona**: si apre a tutto schermo, funziona **anche senza internet**
    (dopo la prima apertura) e Safari non ne cancella i dati.
 
-Altre strade, meno comode:
-- **GitHub Pages**: va bene se hai già un account GitHub; non serve installare GitHub, si caricano i file dal sito.
+**Come arrivano gli aggiornamenti** (dal 15 dicembre 2026):
+- La cartella `02_APPLICAZIONE` è salvata con **Git** sul PC e copiata nel repository **privato** GitHub `STUDY_OS`.
+- Netlify è collegato a quel repository: ogni modifica inviata su GitHub viene pubblicata da sola in circa un minuto,
+  **allo stesso indirizzo**. Non serve più trascinare la cartella su Netlify e non c'è un link nuovo da rimettere sull'iPad.
+- L'aggiornamento arriva alla riapertura dell'app (se non lo vedi, chiudila del tutto e riaprila).
+  I dati sui dispositivi non vengono toccati.
+- Git conserva la storia di tutte le modifiche: una modifica sbagliata si può annullare tornando alla versione precedente.
+- **Git e GitHub non spostano i tuoi dati** (registri, voti, ripassi): quelli restano in ogni dispositivo
+  e si passano con il backup (vedi sotto).
+
+Altre strade, sconsigliate:
 - **Server sul PC nella rete di casa** (`--bind 0.0.0.0`, poi `http://<IP-del-PC>:8765` da iPad):
   solo con il PC acceso, niente uso offline, lo schermo non resta acceso durante il timer.
-- **Pagina su claude.ai (artifact): sconsigliata**, perché lì i download (backup) sono bloccati e la memoria non è garantita.
-
-**Aggiornare l'app** dopo una modifica ai file: su Netlify apri il sito → **Deploys** → trascina di nuovo la cartella
-`02_APPLICAZIONE`. I dati sui dispositivi non vengono toccati; l'aggiornamento arriva alla riapertura
-(se non lo vedi, chiudi del tutto l'app e riaprila).
+- **Pagina su claude.ai (artifact)**: lì i download (backup) sono bloccati e la memoria non è garantita.
 
 > Chi ha l'indirizzo può aprire l'app (la struttura del piano), **non i tuoi dati**: quelli stanno solo nei tuoi dispositivi.
 
