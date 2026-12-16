@@ -17,6 +17,12 @@
  *   errori / esercizi non riusciti  fino a 20
  *   attività non completate         fino a 10
  *   importanza per l'esame          fino a 15  (+10 se l'esame della materia è entro 7 giorni)
+ *   indicato da Claude              +15        (vedi sotto)
+ *
+ * Indicazioni di Claude (state.reviewPlan): a fine giornata Claude dice quali argomenti ripassare,
+ * entro quando e come. Finché non registri un ripasso dell'argomento, la scadenza è la più vicina
+ * tra quella di Claude e quella calcolata, e il "come" compare accanto all'argomento.
+ * Registrare un ripasso chiude le indicazioni aperte; eliminarlo le riapre.
  */
 (function () {
   'use strict';
@@ -72,11 +78,23 @@
     return { level, last, due: U.addDays(last, iv[Math.max(0, level)]), qs, lastReview };
   }
 
+  /** Indicazioni di Claude ancora aperte, per argomento, ordinate per scadenza. */
+  function claudePlan(state) {
+    const out = {};
+    for (const r of state.reviewPlan || []) {
+      if (r.deleted || r.doneAt || !r.topicId) continue;
+      (out[r.topicId] = out[r.topicId] || []).push(r);
+    }
+    Object.values(out).forEach((l) => l.sort((a, b) => a.due.localeCompare(b.due)));
+    return out;
+  }
+
   /** Coda di ripasso ordinata per priorità. */
   function queue(state, today = U.todayISO()) {
     const eff = E().effective(state);
     const iv = intervals(state);
     const hist = topicHistory(state, eff);
+    const plan = claudePlan(state);
     const out = [];
     const nextExamDays = {};
     for (const s of ['MR', 'TD', 'DIS']) {
@@ -100,13 +118,21 @@
       const recentQ = sch.qs.slice(-3).map((x) => x.q);
       const avgQ = U.avg(recentQ);
       const studied = sch.level >= 0;
-      if (!studied && !flags && !incomplete) continue;
+      const fromClaude = plan[t.id] || [];
+      if (!studied && !flags && !incomplete && !fromClaude.length) continue;
+      // scadenza: la più vicina tra quella calcolata e quella indicata da Claude
+      const claudeDue = fromClaude.length ? fromClaude[0].due : null;
+      const due = claudeDue && (!sch.due || claudeDue < sch.due) ? claudeDue : sch.due;
 
       const importance = ts.importance || t.importance || 3;
       const reasons = [];
       let score = 0;
-      const overdue = sch.due ? U.diffDays(sch.due, today) : 0; // >0 = in ritardo
-      if (sch.due && overdue >= 0) {
+      const overdue = due ? U.diffDays(due, today) : 0; // >0 = in ritardo
+      if (claudeDue) {
+        score += 15;
+        reasons.push('Claude: entro ' + (claudeDue <= today ? 'oggi' : U.fmtDate(claudeDue)));
+      }
+      if (due && overdue >= 0) {
         const p = 12 + Math.min(overdue / 7, 1) * 18;
         score += p;
         reasons.push(overdue === 0 ? 'scade oggi' : 'scaduto da ' + overdue + ' g');
@@ -132,9 +158,10 @@
       }
       const snoozed = ts.snoozeUntil && ts.snoozeUntil > today;
       out.push({
-        topic: t, score: Math.round(U.clamp(score, 0, 100)), reasons, due: sch.due, last: sch.last, level: sch.level,
+        topic: t, score: Math.round(U.clamp(score, 0, 100)), reasons, due, last: sch.last, level: sch.level,
         overdue, avgQ, flags, failed, incomplete, importance, snoozed, snoozeUntil: ts.snoozeUntil || null,
-        bucket: snoozed ? 'rimandati' : !studied ? 'da recuperare' : overdue >= 0 ? 'da ripassare' : overdue >= -3 ? 'in arrivo' : 'in programma',
+        how: fromClaude.map((r) => r.how).filter(Boolean), fromClaude: fromClaude.length > 0,
+        bucket: snoozed ? 'rimandati' : !studied && !claudeDue ? 'da recuperare' : overdue >= 0 ? 'da ripassare' : overdue >= -3 ? 'in arrivo' : 'in programma',
       });
     }
     return out.sort((a, b) => b.score - a.score);
@@ -156,12 +183,19 @@
     const r = { id: U.uid('rev-'), topicId, date, quality: Number(quality), minutes: Number(minutes) || 0, note: note || '', createdAt: now, updatedAt: now };
     return store.update((s) => {
       s.reviews.push(r);
+      closePlan(s, topicId, date, r.id, now);
       // un ripasso annulla un eventuale "rimanda"
       if (s.topicState[topicId] && s.topicState[topicId].snoozeUntil) {
         s.topicState[topicId].snoozeUntil = null;
         s.topicState[topicId].updatedAt = now;
       }
     }, 'Ripasso registrato: ' + topicId + ' (' + quality + '/5)');
+  }
+  /** Un ripasso registrato chiude le indicazioni di Claude ancora aperte su quell'argomento. */
+  function closePlan(s, topicId, date, reviewId, now) {
+    for (const p of s.reviewPlan || []) {
+      if (p.topicId === topicId && !p.deleted && !p.doneAt) { p.doneAt = date; p.doneBy = reviewId; p.updatedAt = now; }
+    }
   }
   function snooze(store, topicId, days) {
     const until = U.addDays(U.todayISO(), days);
@@ -173,8 +207,17 @@
     return store.update((s) => {
       const r = s.reviews.find((x) => x.id === reviewId);
       if (r) { r.deleted = true; r.updatedAt = U.nowISO(); }
+      // le indicazioni di Claude chiuse da questo ripasso tornano aperte
+      for (const p of s.reviewPlan || []) if (p.doneBy === reviewId) { p.doneAt = null; p.doneBy = null; p.updatedAt = U.nowISO(); }
     }, 'Ripasso eliminato: ' + reviewId);
   }
 
-  SOS.review = { intervals, topicHistory, schedule, queue, activeRecall, recordReview, snooze, deleteReview };
+  function dismissPlan(store, planId) {
+    return store.update((s) => {
+      const p = (s.reviewPlan || []).find((x) => x.id === planId);
+      if (p) { p.deleted = true; p.updatedAt = U.nowISO(); }
+    }, 'Indicazione di ripasso di Claude tolta: ' + planId);
+  }
+
+  SOS.review = { intervals, topicHistory, schedule, queue, activeRecall, recordReview, closePlan, snooze, deleteReview, claudePlan, dismissPlan };
 })();

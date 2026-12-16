@@ -22,10 +22,12 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   da solo in 1–2 minuti. Nome ed email dei commit sono impostati nella configurazione locale del repository.
 - I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
-- Test automatici: `tests/index.html` (46 test) da aprire nel browser, servito via http.
-- Fine giornata con Claude chat: scheda “Fine giornata con Claude” in fondo a Oggi e nella dashboard
+- Test automatici: `tests/index.html` (47 test) da aprire nel browser, servito via http.
+- Fine giornata con Claude chat: scheda “Fine giornata con Claude” solo in fondo a Oggi
   (ui/claude-ui.js → endOfDayCard): copia del prompt (core/claude.js → prompt) e “Incolla risposta”
-  (JSON kind `studyos-giornata`: `attivita[]` per il registro, `simulazioni[]` con voto e resoconto → `sim.review`).
+  (JSON kind `studyos-giornata`: `attivita[]` per il registro, `simulazioni[]` con voto e resoconto → `sim.review`,
+  `ripasso[]` {argomento, tra_giorni, come} → `state.reviewPlan` (alimenta la coda in core/review.js),
+  `ripassati[]` {argomento, voto} → ripassi registrati che chiudono le indicazioni aperte).
   Alla consegna di una simulazione del piano si va al registro dell'attività (riquadro voto e resoconto).
 - Modifiche al piano chieste in chat: mai toccare `plan-data.js` (trascrizione del PDF). Aggiungerle a
   `setupModifications()` in `js/core/store.js` con un id nuovo `mod-setup-…`: sono nello stato iniziale e
@@ -38,6 +40,14 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
 - Prima di eliminare, modificare o sostituire dati dell'utente, chiedere conferma.
 - Verificare tutte le funzionalità prima di considerare concluso un lavoro; commenti nel codice dove utili.
 - L'utente scrive in italiano: rispondere in italiano.
+
+## Semplificazione del 16/12/2026 (v1.5.0, chiesta dall'utente)
+- Dashboard senza doppioni: tolti Fine giornata, riquadro Simulazioni, grafici ore e distribuzione del tempo
+  (sono in Oggi, Simulazioni e Statistiche).
+- Tracce dello scritto spostate da Materie a Simulazioni (in fondo, richiudibili); tolta la tabella “Da verificare”
+  (i dati `state.verifications` restano nel backup).
+- Tolte le sezioni Advisor e Metodo; il resoconto del periodo per Claude è una scheda in Dati e backup
+  (`state.importedReports` resta nel backup, senza interfaccia).
 
 ## Stato al 15/12/2026
 - Funzioni: dashboard, registro giornaliero, calendario, ripasso dilazionato, simulazioni d'esame

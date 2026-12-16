@@ -58,6 +58,13 @@
         (r.problemTopics.length ? '<div>Argomenti problematici: ' + r.problemTopics.map(topicName).join(', ') + '</div>' : '') +
         (r.text ? '<div style="margin-top:4px">' + U.esc(r.text) + '</div>' : '') + '</div></div>';
     }
+    if (info.plan.length) {
+      h += '<div class="item small"><div style="flex:1"><b>Ripasso in programma</b>' + info.plan.map((p) =>
+        '<div>' + topicName(p.topicId) + ' <span class="muted">· entro ' + U.fmtDate(p.due) + '</span>' + (p.how ? '<div class="faint">' + U.esc(p.how) + '</div>' : '') + '</div>').join('') + '</div></div>';
+    }
+    if (info.reviewed.length) {
+      h += '<div class="item small"><div style="flex:1"><b>Ripassati oggi</b><div class="muted">' + info.reviewed.map((r) => topicName(r.topicId) + ' ' + r.quality + '/5').join(' · ') + '</div></div></div>';
+    }
     h += '</div>';
     if (info.warnings.length) h += '<div class="callout warn small" style="margin-top:10px"><ul>' + info.warnings.map((w) => '<li>' + U.esc(w) + '</li>').join('') + '</ul></div>';
     return h;
@@ -67,7 +74,7 @@
     ui().modal({
       title: 'Incolla la risposta di Claude',
       wide: true,
-      body: '<p class="small muted" style="margin-bottom:10px">Incolla qui tutta la risposta di Claude (il blocco JSON). Prima di scrivere ti mostro cosa verrà inserito' +
+      body: '<p class="small muted" style="margin-bottom:10px">Incolla qui tutta la risposta di Claude (il blocco di testo che inizia con <span class="mono">```json</span>). Prima di scrivere ti mostro cosa verrà inserito' +
         (date ? ' per ' + U.fmtDate(date, { long: true }) : '') + '.</p>' +
         '<textarea id="ci-text" rows="10" placeholder="```json\n{ &quot;app&quot;: &quot;STUDY OS&quot;, &quot;kind&quot;: &quot;studyos-giornata&quot;, … }\n```" style="font-family:var(--mono,monospace);font-size:12.5px"></textarea>' +
         '<div id="ci-preview" style="margin-top:12px"></div>',
@@ -96,7 +103,7 @@
           try {
             const r = C().apply(store(), obj);
             close();
-            ui().toast('Inserite ' + r.logs + ' attività e ' + r.sims + ' simulazioni' + (r.warnings.length ? ' (con ' + r.warnings.length + ' avvisi)' : ''), 'ok');
+            ui().toast('Inserite ' + r.logs + ' attività, ' + r.sims + ' simulazioni, ' + r.plan + ' ripassi in programma' + (r.warnings.length ? ' (con ' + r.warnings.length + ' avvisi)' : ''), 'ok');
             if (info.date) SOS.app.go('#/day/' + info.date);
           } catch (e) { ui().toast(e.message, 'error'); }
         });
@@ -105,7 +112,7 @@
   }
 
   /**
-   * Scheda "Fine giornata con Claude" (in Oggi e nella dashboard): il prompt preimpostato del giorno
+   * Scheda "Fine giornata con Claude" (in fondo a Oggi): il prompt preimpostato del giorno
    * si copia con un tocco, si manda in chat, poi si incolla la risposta. Mostra a che punto è il registro.
    */
   function endOfDayCard(state, date, compact) {
@@ -123,9 +130,9 @@
       '<div class="card-head"><' + (compact ? 'h3' : 'h2') + '>Fine giornata con Claude</' + (compact ? 'h3' : 'h2') + '>' + status +
       (toGrade ? ' <span class="chip warn">simulazione da correggere</span>' : '') + '</div>' +
       (compact ? '' : '<ol class="small" style="margin:0 0 12px 18px;line-height:1.7">' +
-        '<li><b>Copia il prompt</b>: è già pronto con le attività di oggi.</li>' +
-        '<li>Incollalo nella chat con Claude dove hai studiato oggi: Claude scrive il resoconto (stato, tempi, comprensione, note, voto e correzione della simulazione).</li>' +
-        '<li>Copia la risposta di Claude e premi <b>Incolla risposta</b>: il registro si aggiorna da solo.</li></ol>') +
+        '<li><b>Copia il prompt</b>: è un messaggio già pronto con le attività di oggi e le istruzioni per Claude.</li>' +
+        '<li>Incollalo nella chat con Claude dove hai studiato oggi. Claude risponde con un blocco di testo (JSON) con il resoconto: stato e tempo di ogni attività, comprensione, note, voto della simulazione, <b>cosa ripassare e come</b>.</li>' +
+        '<li>Copia tutta la risposta di Claude, torna qui e premi <b>Incolla risposta</b>: registro, simulazioni e Ripasso si aggiornano da soli.</li></ol>') +
       '<div class="row tight"><button class="btn primary" data-eod-copy="' + date + '">' + ui().icon('copy') + '1 · Copia il prompt</button>' +
       '<button class="btn" data-eod-import="' + date + '">' + ui().icon('upload') + '2 · Incolla risposta</button>' +
       '<button class="btn ghost sm" data-eod-show="' + date + '">Vedi il testo</button></div></div>';

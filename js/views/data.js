@@ -1,4 +1,7 @@
-/* Vista "Dati e backup": esportazione, ripristino (sostituzione o unione), istantanee automatiche, impostazioni. */
+/*
+ * Vista "Dati e backup": esportazione, ripristino (sostituzione o unione), istantanee automatiche, impostazioni,
+ * e il resoconto di un periodo da copiare per Claude (prima era la sezione separata "Advisor").
+ */
 (function () {
   'use strict';
   const SOS = (window.SOS = window.SOS || {});
@@ -32,11 +35,14 @@
 
     let h = '<div class="grid g2" style="align-items:start"><div class="stack">';
     h += '<div class="card"><div class="card-head"><h2>Backup</h2></div>' +
-      '<p class="small muted">I dati sono salvati nel browser di questo dispositivo e restano anche dopo la chiusura. Il backup è un file JSON con tutto: registro, ripassi, modifiche al piano, tavole, verifiche, impostazioni. Salvalo per esempio in <span class="mono">03_DATI</span>.</p>' +
+      '<p class="small muted">I dati sono salvati nel browser di questo dispositivo e restano anche dopo la chiusura. Il backup è un file JSON con tutto: registro, ripassi, simulazioni, modifiche al piano, tavole, impostazioni. Salvalo per esempio in <span class="mono">03_DATI</span>.</p>' +
       '<p class="small muted">Per passare i dati tra PC e iPad: <b>Esporta backup</b> sul dispositivo che ha i dati più recenti (su iPad e iPhone si apre il menu Condividi: scegli <b>Salva su File</b> → iCloud Drive), poi sull’altro <b>Importa backup…</b> → <b>Unisci</b>.</p>' +
       '<p class="small">Ultimo backup esportato: <b>' + (state.meta.lastBackupAt ? U.fmtStamp(state.meta.lastBackupAt) : 'mai') + '</b></p>' +
       '<div class="row"><button class="btn primary" data-export>' + ui.icon('download') + 'Esporta backup</button>' +
       '<label class="btn">' + ui.icon('upload') + 'Importa backup…<input type="file" id="d-import" accept=".json,application/json" hidden></label></div></div>';
+    h += '<div class="card"><div class="card-head"><h2>Resoconto del periodo per Claude</h2></div>' +
+      '<p class="small muted">Facoltativo. Per una revisione più ampia (per esempio a fine settimana, per chiedere a Claude se il piano va aggiustato): copia il resoconto e incollalo nella chat. Per la giornata usa invece <b>Oggi → Fine giornata con Claude</b>.</p>' +
+      '<div class="row tight"><button class="btn" data-rep="7">' + ui.icon('copy') + 'Ultimi 7 giorni</button><button class="btn" data-rep="all">' + ui.icon('copy') + 'Tutto il piano finora</button></div></div>';
     h += '<div class="card"><div class="card-head"><h2>Istantanee automatiche</h2></div>' +
       '<p class="small muted">Ogni giorno, prima del primo salvataggio, l’app conserva una copia dei dati del giorno prima; ne crea una anche prima di ogni ripristino o azzeramento. Ne tiene le ultime 10.</p>' +
       (snaps.length ? '<div class="list">' + snaps.map((s) => '<div class="item small"><div style="flex:1"><b>' + U.esc(snapName(s.label)) + '</b><div class="muted">' + (s.error ? 'illeggibile' : 'salvata ' + U.fmtStamp(s.updatedAt) + ' · ' + s.logs + ' registrazioni') + '</div></div>' +
@@ -82,6 +88,15 @@
     el.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', async () => {
       if (!(await ui.confirmDialog('Ripristinare l’istantanea <b>' + U.esc(snapName(b.dataset.restore.replace('studyos.snap.', ''))) + '</b>? I dati attuali verranno <b>sostituiti</b>; prima viene salvata un’istantanea dello stato attuale.', { danger: true, ok: 'Ripristina' }))) return;
       try { store.restoreSnapshot(b.dataset.restore); ui.toast('Istantanea ripristinata', 'ok'); } catch (err) { ui.toast(err.message, 'error'); }
+    }));
+    el.querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', async () => {
+      const S = SOS.PLAN.meta.start, today = U.todayISO();
+      const to = today < S ? S : today > SOS.PLAN.meta.end ? SOS.PLAN.meta.end : today;
+      const from = b.dataset.rep === '7' && U.addDays(to, -6) > S ? U.addDays(to, -6) : S;
+      const md = SOS.report.toMarkdown(SOS.report.build(state, { from, to, today }));
+      const ok = await U.copyText(md);
+      if (ok) ui.toast('Resoconto copiato: incollalo nella chat con Claude', 'ok');
+      else ui.modal({ title: 'Resoconto per Claude', wide: true, body: '<textarea rows="16" readonly style="font-family:var(--mono,monospace);font-size:12.5px">' + U.esc(md) + '</textarea>', foot: '<button class="btn" data-close>Chiudi</button>' });
     }));
     el.querySelector('[data-theme]').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;

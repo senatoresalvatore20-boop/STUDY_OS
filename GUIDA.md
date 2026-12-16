@@ -76,17 +76,15 @@ da quello aperto con doppio clic su `index.html`.
 
 | Sezione | A cosa serve |
 |---|---|
-| **Dashboard** | Conti alla rovescia degli esami, completamento, ore previste e svolte, stato delle materie, grafici, prime voci da ripassare. |
+| **Dashboard** | Conti alla rovescia degli esami, completamento, ore previste e svolte, attività di oggi, stato delle materie, prime voci da ripassare. |
 | **Oggi** | Le attività del giorno con orari, argomenti, tracce e tavole; registrazione rapida e dettagliata. |
 | **Calendario** | Vista mese, settimana e giorno; filtri per materia; un tocco su un'attività apre il registro. |
-| **Ripasso** | Coda di ripetizione dilazionata con priorità, ripasso attivo serale (regola 1-3-7), intervalli modificabili. |
-| **Simulazioni** | Timer delle prove d'esame, voto, storico, riepilogo e grafico tempo/voto; esporta e importa JSON. |
+| **Ripasso** | Cosa ripassare, entro quando e come (indicato da Claude a fine giornata), coda di ripetizione dilazionata con priorità, ripasso attivo serale (regola 1-3-7). |
+| **Simulazioni** | Timer delle prove d'esame, voto, storico, riepilogo e grafico tempo/voto, andamento, tracce dello scritto con il voto; esporta e importa JSON. |
 | **Statistiche** | Ore previste/effettive, completamento giornaliero e settimanale, avanzamento per materia, comprensione nel tempo, argomenti problematici, distribuzione del tempo, recuperi e attività saltate. |
-| **Materie** | Esami, fasi, argomenti con semaforo verde/giallo/rosso e importanza; tracce di Meccanica con il voto; stato delle 8 tavole; verifiche da fare. |
-| **Advisor** | Report per Claude (testo da incollare o JSON) e storico dei report importati. |
+| **Materie** | Esami, fasi, argomenti con semaforo verde/giallo/rosso e importanza; stato delle 8 tavole. |
 | **Piano** | Modifiche al piano (disattivabili e riattivabili), date reali degli esami, confronto originale/effettivo, fasi, scenari e regole. |
-| **Metodo** | Strategia, tipi di sessione, procedure dell'Es.1 e dell'Es.2, errori tipici, tattiche d'esame, metodo per le tavole. |
-| **Dati** | Backup, ripristino, istantanee automatiche, tema chiaro/scuro, registro delle operazioni, azzeramento. |
+| **Dati e backup** | Backup, ripristino, istantanee automatiche, resoconto del periodo da copiare per Claude, tema chiaro/scuro, registro delle operazioni, azzeramento. |
 
 ---
 
@@ -103,16 +101,18 @@ da quello aperto con doppio clic su `index.html`.
      l'attività conta come *recuperata* e le ore vanno su quel giorno.
    - Se chiudi senza salvare, la **bozza** resta e te la ripropone alla riapertura.
 4. **A fine giornata, con Claude** (al posto di compilare tutto a mano):
-   - in fondo a **Oggi** (o nella scheda Oggi della dashboard) c'è la scheda **Fine giornata con Claude**;
+   - in fondo a **Oggi** c'è la scheda **Fine giornata con Claude**;
      in alto in Oggi il pulsante **Fine giornata con Claude** ti ci porta;
    - **1 · Copia il prompt**: il prompt preimpostato del giorno (attività con i loro ID e argomenti) si copia con un tocco;
      **Vedi il testo** lo mostra. Mandalo nella chat con Claude dove hai fatto esercizi, correzioni e simulazione;
    - Claude risponde con un blocco JSON: copialo e premi **2 · Incolla risposta**;
    - vedi l'anteprima di cosa verrà scritto (stato, tempo, comprensione, note, argomenti da riprendere,
-     esercizi non riusciti, voto e resoconto della simulazione) e premi **Inserisci nel registro**.
+     esercizi non riusciti, voto e resoconto della simulazione, **cosa ripassare, entro quando e come**,
+     argomenti ripassati oggi) e premi **Inserisci nel registro**.
      Se aggiorna registrazioni già presenti te lo chiede, e prima salva un'istantanea dei dati.
-5. La sera apri **Ripasso**: argomenti di 1, 3 e 7 giorni prima e coda per priorità.
-   Dopo un ripasso tocca **Ripassato** e dai un voto da 1 a 5.
+5. In **Ripasso** trovi le indicazioni di Claude (argomento, scadenza e *come* ripassarlo), la coda per priorità
+   e gli argomenti di 1, 3 e 7 giorni prima. Dopo un ripasso tocca **Ripassato** e dai un voto da 1 a 5,
+   oppure dillo a Claude la sera: nella risposta lo segna lui. **Non serve** toglie un'indicazione di Claude.
 6. Ogni 2–3 giorni: **Dati → Esporta backup** (la dashboard te lo ricorda).
 
 ---
@@ -148,6 +148,10 @@ se ne disattivi una, resta disattivata.
 ## 5. Ripasso intelligente
 
 Un argomento entra in coda quando:
+- **Claude lo indica a fine giornata** (campo `ripasso` della risposta): entro quanti giorni e *come* ripassarlo
+  (es. “rifai l'Es.2 del 03/11/2021 senza appunti”). La scadenza è la più vicina tra quella di Claude e quella
+  calcolata; il *come* compare sotto l'argomento. Un ripasso registrato (da te o da Claude con `ripassati`)
+  chiude l'indicazione; una nuova indicazione sullo stesso argomento sostituisce la precedente;
 - lo studi in un'attività registrata con il livello di comprensione;
 - lo segni “da riprendere”;
 - un'attività su quell'argomento resta parziale o non completata.
@@ -164,6 +168,7 @@ Dopo ogni ripasso: voto 4–5 → intervallo successivo; 3 → stesso intervallo
 | Importanza dell'argomento per l'esame (modificabile in Materie) | 15 |
 | Attività non completate | 10 |
 | Esame della materia entro 7 giorni | +10 |
+| Indicato da Claude | +15 |
 
 Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 
@@ -219,14 +224,12 @@ Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 
 ---
 
-## 6. AI Study Advisor
+## 6. Resoconto del periodo per Claude (facoltativo)
 
-1. Scegli il periodo (tutto il piano, ultimi 7 giorni, settimana corrente o date a scelta).
-2. **Copia testo per Claude** e incollalo nella chat: contiene totali, materie, attività svolte e non svolte,
-   difficoltà, argomenti da recuperare, coda di ripasso, modifiche al piano, tavole e una richiesta già scritta.
-3. Scarica anche il **.json** e conservalo (per esempio in `04_REPORT`).
-4. Più avanti, **Importa report** per vedere il confronto con il report precedente.
-   Lo stesso report importato due volte viene riconosciuto e ignorato.
+In **Dati e backup → Resoconto del periodo per Claude**: **Ultimi 7 giorni** o **Tutto il piano finora** copiano
+un resoconto (totali, materie, attività svolte e non svolte, difficoltà, argomenti da recuperare, coda di ripasso,
+modifiche al piano, tavole) da incollare nella chat con Claude per una revisione più ampia, per esempio a fine
+settimana. Per la giornata basta la scheda Fine giornata in Oggi. (Prima era la sezione separata *Advisor*.)
 
 ---
 

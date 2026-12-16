@@ -78,7 +78,8 @@
       drawings: {},        // T1..T8 → { topic, cad, paper, notes, updatedAt }
       verifications: {},   // id → { done, answer, updatedAt }
       traces: {},          // traceId → { score, notes, updatedAt }
-      importedReports: [], // report importati (Advisor)
+      importedReports: [], // report importati (vecchia sezione Advisor, conservati)
+      reviewPlan: [],      // ripassi indicati da Claude a fine giornata: { id, topicId, due, how, fromDate, doneAt, doneBy }
       simulations: [],     // simulazioni d'esame cronometrate (vedi core/sim.js)
       settings: {
         theme: 'system',
@@ -166,7 +167,7 @@
     for (const k of ['logs', 'topicState', 'drawings', 'verifications', 'traces']) {
       if (s[k] !== undefined && (typeof s[k] !== 'object' || Array.isArray(s[k]))) errs.push('Campo "' + k + '" non valido.');
     }
-    for (const k of ['reviews', 'modifications', 'importedReports', 'simulations']) {
+    for (const k of ['reviews', 'modifications', 'importedReports', 'simulations', 'reviewPlan']) {
       if (s[k] !== undefined && !Array.isArray(s[k])) errs.push('Campo "' + k + '" non valido.');
     }
     return errs;
@@ -197,6 +198,7 @@
     out.modifications = mergeArrays(a.modifications, b.modifications);
     out.importedReports = mergeArrays(a.importedReports, b.importedReports);
     out.simulations = mergeArrays(a.simulations, b.simulations);
+    out.reviewPlan = mergeArrays(a.reviewPlan, b.reviewPlan);
     out.settings = newer(a.settings, b.settings);
     out.audit = (a.audit || []).concat(b.audit || []).sort((x, y) => (x.ts || '').localeCompare(y.ts || '')).slice(-300);
     return out;

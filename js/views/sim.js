@@ -396,6 +396,37 @@
     });
   }
 
+  // ---------- tracce dello scritto (spostate qui dalla sezione Materie) ----------
+  function tracesSection(st) {
+    const E = SOS.engine;
+    const eff = E.effective(st);
+    const S = SIM();
+    const traces = E.tracesOf(st);
+    // voti delle simulazioni corrette sulla stessa traccia (es. "03/11/2021")
+    const simScores = (label) => S.finished(st).filter((x) => x.trace && x.trace.includes(label) && S.scoreOf(x) != null).map((x) => S.scoreLabel(x));
+    const used = traces.filter((t) => !t.removed);
+    const doneCount = used.filter((t) => simScores(t.label).length || (st.traces[t.id] || {}).score).length;
+    let h = '<details class="acc" style="margin-top:16px"><summary><b>Tracce dello scritto</b> <span class="chip">' + doneCount + ' / ' + used.length + ' con esito</span></summary><div class="acc-body">' +
+      '<p class="small muted">' + U.esc(SOS.PLAN.traceGoal) + '</p>' +
+      '<div class="table-wrap" style="margin:10px 0"><table class="tbl"><thead><tr><th>Gruppo</th><th class="num">Tracce</th><th>Uso</th></tr></thead><tbody>' +
+      SOS.PLAN.traceGroups.map((g) => '<tr><td>' + g.label + '</td><td class="num">' + g.count + '</td><td>' + U.esc(g.use) + '</td></tr>').join('') + '</tbody></table></div>';
+    h += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Traccia</th><th>Uso nel piano</th><th>Voto / esito</th></tr></thead><tbody>';
+    for (const t of traces) {
+      const tr = st.traces[t.id] || {};
+      const uses = t.uses.map((u) => {
+        const a = eff.byId[u.activityId] || E.originalById[u.activityId];
+        return '<a href="#/day/' + (a ? a.date : u.date) + '">' + U.fmtDate(a ? a.date : u.date) + '</a> · ' + U.esc(u.part) + ' ' + ui.statusChip(a ? E.statusOf(st, a) : 'future');
+      });
+      const sc = simScores(t.label);
+      h += '<tr><td class="mono">' + t.label + '<div class="small faint">' + SOS.PLAN.traceGroups.find((g) => g.id === t.group).label + '</div></td>' +
+        '<td class="small">' + (t.removed ? '<span class="faint">Non più nel piano (sostituita con una modifica)</span>' : uses.join('<br>')) + '</td>' +
+        '<td>' + (sc.length ? '<div class="small"><b>' + sc.map(U.esc).join(' · ') + '</b> <span class="faint">simulazione</span></div>' : '') +
+        '<input type="text" data-trace="' + t.id + '" value="' + U.esc(tr.score || '') + '" placeholder="es. Es.1 ok, Es.2 18/30" style="min-width:140px"></td></tr>';
+    }
+    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano (con le tue modifiche) nomina ' + used.length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata. Il voto delle simulazioni compare da solo; il campo serve per le prove divise o per una nota.</p></div></details>';
+    return h;
+  }
+
   // ---------- storico ----------
   function renderHistory(el) {
     const S = SIM(), st = store().state;
@@ -434,6 +465,7 @@
             '<td style="white-space:nowrap"><button class="btn sm' + (s.status === 'to_grade' ? ' primary' : '') + '" data-simgrade="' + s.id + '">' + (s.status === 'to_grade' ? 'Inserisci voto' : s.activityId ? 'Registro' : 'Modifica') + '</button>' +
             '<button class="btn sm ghost" data-del="' + s.id + '" aria-label="Elimina">' + ui.icon('x') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>' : ui.emptyState('Nessuna simulazione ancora. Usa Start sulle attività di simulazione nel registro del giorno, oppure “Nuova simulazione libera”.')) + '</div>';
+    h += tracesSection(st);
     el.innerHTML = h;
     SOS.charts.mount(el.querySelector('#sim-chart'), 'combo', chartSpec(st));
     const uc = el.querySelector('#sim-underst');
@@ -473,6 +505,9 @@
       if (key === 'simDefaultMin' && v == null) return;
       store().update((x) => { x.settings[key] = v; x.settings.updatedAt = U.nowISO(); }, label + ': ' + (v == null ? 'nessuno' : v));
     });
+    el.querySelectorAll('[data-trace]').forEach((i) => i.addEventListener('change', () => store().update((x) => {
+      x.traces[i.dataset.trace] = Object.assign({}, x.traces[i.dataset.trace], { score: i.value.trim(), updatedAt: U.nowISO() });
+    }, 'Traccia ' + i.dataset.trace + ': ' + i.value.trim())));
     setNum('#sim-goal', 'simGoal', 0, 30, 'Obiettivo di voto');
     setNum('#sim-def', 'simDefaultMin', 5, 600, 'Durata predefinita delle simulazioni');
   }

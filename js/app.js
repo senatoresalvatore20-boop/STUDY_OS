@@ -16,11 +16,9 @@
     ['sim', 'Simulazioni', 'clock'],
     ['stats', 'Statistiche', 'stats'],
     ['subjects', 'Materie', 'subjects'],
-    ['advisor', 'Advisor', 'advisor'],
     'sep',
     ['plan', 'Piano', 'plan'],
-    ['method', 'Metodo', 'method'],
-    ['data', 'Dati', 'data'],
+    ['data', 'Dati e backup', 'data'],
     ['guide', 'Guida', 'guide'],
   ];
   const TABBAR = ['dashboard', 'day', 'calendar', 'review', 'more'];

@@ -541,6 +541,33 @@
     eq(all.length, 1);
     eq([all[0].id, all[0].actualMin, SIM.scoreOf(all[0]), all[0].review.text.slice(0, 6)], [id, 95, 17, 'Es.2 i'], 'tempo cronometrato conservato');
   }));
+  test('Claude: ripasso indicato a fine giornata (cosa, entro quando, come) e ripassi segnati da Claude', () => {
+    const st = newStore(); st.load();
+    const g = giornata();
+    g.ripasso = [{ argomento: 'MR-E2-LAG', tra_giorni: 2, come: 'Rifai l’Es.2 del 03/11/2021 senza appunti.' }, { argomento: 'argomento-inventato', tra_giorni: 1, come: 'x' }];
+    const info = C.inspect(st.state, g);
+    eq(info.plan.length, 1); ok(info.warnings.some((w) => w.includes('argomento-inventato')), 'avviso per l’argomento sconosciuto');
+    C.apply(st, g);
+    const today = '2026-12-16';
+    let item = SOS.review.queue(st.state, today).find((x) => x.topic.id === 'MR-E2-LAG');
+    ok(item && item.fromClaude, 'l’argomento entra nella coda di ripasso');
+    eq([item.due, item.how, item.bucket], ['2026-12-18', ['Rifai l’Es.2 del 03/11/2021 senza appunti.'], 'in arrivo']);
+    ok(C.prompt(st.state, '2026-12-17').includes('MR-E2-LAG · entro il'), 'il prompt del giorno dopo elenca i ripassi in programma');
+    // Reimportare la stessa risposta non duplica le indicazioni
+    C.apply(st, g);
+    eq(st.state.reviewPlan.filter((p) => !p.deleted).length, 1, 'una sola indicazione aperta');
+    // Il giorno dopo Claude segna il ripasso fatto: l'indicazione si chiude e il ripasso è registrato
+    C.apply(st, { app: 'STUDY OS', kind: 'studyos-giornata', date: '2026-12-17', ripassati: [{ argomento: 'MR-E2-LAG', voto: 4 }] });
+    eq(SOS.review.claudePlan(st.state)['MR-E2-LAG'], undefined, 'indicazione chiusa');
+    const rev = st.state.reviews.find((r) => r.topicId === 'MR-E2-LAG' && !r.deleted);
+    eq([rev.date, rev.quality], ['2026-12-17', 4]);
+    // Eliminare quel ripasso riapre l'indicazione
+    SOS.review.deleteReview(st, rev.id);
+    eq(SOS.review.claudePlan(st.state)['MR-E2-LAG'].length, 1, 'indicazione riaperta');
+    // Un ripasso registrato a mano la chiude di nuovo
+    SOS.review.recordReview(st, 'MR-E2-LAG', 3, 20, '', '2026-12-18');
+    eq(SOS.review.claudePlan(st.state)['MR-E2-LAG'], undefined);
+  });
   test('Claude: andamento delle simulazioni (tendenza del voto, argomenti problematici)', () => {
     const st = newStore(); st.load();
     const mk = (date, voto, probs) => {

@@ -1,6 +1,6 @@
 /*
  * Vista "Materie": per ogni materia esami, fasi, argomenti (semaforo verde/giallo/rosso, importanza,
- * stato del ripasso), tracce di Meccanica Razionale, tavole di Disegno e verifiche da fare.
+ * stato del ripasso) e tavole di Disegno. Le tracce dello scritto sono in Simulazioni.
  */
 (function () {
   'use strict';
@@ -37,28 +37,6 @@
     return h;
   }
 
-  function tracesSection(state) {
-    const eff = E.effective(state);
-    let h = '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Tracce dello scritto</h2></div><p class="small muted">' + U.esc(SOS.PLAN.traceGoal) + '</p>' +
-      '<div class="table-wrap" style="margin:10px 0"><table class="tbl"><thead><tr><th>Gruppo</th><th class="num">Tracce</th><th>Uso</th></tr></thead><tbody>' +
-      SOS.PLAN.traceGroups.map((g) => '<tr><td>' + g.label + '</td><td class="num">' + g.count + '</td><td>' + U.esc(g.use) + '</td></tr>').join('') + '</tbody></table></div>';
-    h += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Traccia</th><th>Uso nel piano</th><th>Stato</th><th>Voto / esito</th></tr></thead><tbody>';
-    const traces = E.tracesOf(state);
-    for (const t of traces) {
-      const tr = state.traces[t.id] || {};
-      const uses = t.uses.map((u) => {
-        const a = eff.byId[u.activityId] || E.originalById[u.activityId];
-        const st = a ? E.statusOf(state, a) : 'future';
-        return '<a href="#/day/' + (a ? a.date : u.date) + '">' + U.fmtDate(a ? a.date : u.date) + '</a> · ' + U.esc(u.part) + ' ' + ui.statusChip(st);
-      });
-      h += '<tr><td class="mono">' + t.label + '<div class="small faint">' + SOS.PLAN.traceGroups.find((g) => g.id === t.group).label + '</div></td><td class="small">' + (t.removed ? '<span class="faint">Non più nel piano (sostituita con una modifica)</span>' : uses.join('<br>')) + '</td>' +
-        '<td class="small">' + t.uses.length + (t.uses.length === 1 ? ' uso' : ' usi') + '</td>' +
-        '<td><input type="text" data-trace="' + t.id + '" value="' + U.esc(tr.score || '') + '" placeholder="es. 18/30, Es.1 ok" style="min-width:140px"></td></tr>';
-    }
-    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano (con le tue modifiche) nomina ' + traces.filter((t) => !t.removed).length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata.</p></div>';
-    return h;
-  }
-
   function drawingsSection(state) {
     const S = SOS.PLAN.drawingStatuses;
     let h = '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Stato delle 8 tavole</h2></div>' +
@@ -72,18 +50,6 @@
         '<td' + late(d.cadDue, x.cad) + '>' + U.fmtDate(d.cadDue) + '</td><td>' + sel('cad', x.cad) + '</td><td' + late(d.paperDue, x.paper) + '>' + U.fmtDate(d.paperDue) + '</td><td>' + sel('paper', x.paper) + '</td></tr>';
     }
     return h + '</tbody></table></div></div>';
-  }
-
-  function verificationsSection(state, subject) {
-    const list = SOS.PLAN.verifications.filter((v) => v.subject === subject);
-    if (!list.length) return '';
-    return '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Da verificare</h2><span class="chip">' + list.filter((v) => (state.verifications[v.id] || {}).done).length + ' / ' + list.length + '</span></div>' +
-      list.map((v) => {
-        const x = state.verifications[v.id] || {};
-        return '<div class="checkline"><input type="checkbox" data-ver="' + v.id + '"' + (x.done ? ' checked' : '') + ' aria-label="Verificato"><div style="flex:1">' +
-          '<div' + (x.done ? ' class="muted"' : '') + '>' + U.esc(v.text) + ' <span class="page-ref">p. ' + v.page + '</span>' + (v.due ? ' <span class="chip ' + (!x.done && U.todayISO() > v.due ? 'not_done' : 'outline') + '">entro ' + U.fmtDate(v.due) + '</span>' : '') + '</div>' +
-          '<input type="text" data-verans="' + v.id + '" value="' + U.esc(x.answer || '') + '" placeholder="Risposta / esito" style="margin-top:6px"></div></div>';
-      }).join('') + '</div>';
   }
 
   function render(el, params) {
@@ -114,9 +80,7 @@
       }).join('') + '</div></div></div>';
 
     h += '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Argomenti</h2><span class="spacer"></span><span class="small muted">Colore: il semaforo del piano (i rossi vanno per primi). Importanza: pesa nella priorità di ripasso.</span></div>' + topicsTable(state, subject, qmap) + '</div>';
-    if (subject === 'MR') h += tracesSection(state);
     if (subject === 'DIS') h += drawingsSection(state);
-    h += verificationsSection(state, subject);
     el.innerHTML = h;
 
     el.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => SOS.app.go('#/subjects/' + b.dataset.s)));
@@ -126,18 +90,9 @@
       setTopic(id, { color: cur === b.dataset.c ? null : b.dataset.c }, 'Colore argomento ' + id + ': ' + (cur === b.dataset.c ? 'nessuno' : b.dataset.c));
     }));
     el.querySelectorAll('[data-imp]').forEach((s) => s.addEventListener('change', () => setTopic(s.dataset.imp, { importance: Number(s.value) }, 'Importanza ' + s.dataset.imp + ': ' + s.value)));
-    el.querySelectorAll('[data-trace]').forEach((i) => i.addEventListener('change', () => SOS.app.store.update((s) => {
-      s.traces[i.dataset.trace] = Object.assign({}, s.traces[i.dataset.trace], { score: i.value.trim(), updatedAt: U.nowISO() });
-    }, 'Traccia ' + i.dataset.trace + ': ' + i.value.trim())));
     el.querySelectorAll('[data-dw]').forEach((i) => i.addEventListener('change', () => SOS.app.store.update((s) => {
       s.drawings[i.dataset.dw] = Object.assign({}, s.drawings[i.dataset.dw], { [i.dataset.field]: i.value.trim(), updatedAt: U.nowISO() });
     }, 'Tavola ' + i.dataset.dw + ' ' + i.dataset.field + ': ' + i.value.trim())));
-    el.querySelectorAll('[data-ver]').forEach((c) => c.addEventListener('change', () => SOS.app.store.update((s) => {
-      s.verifications[c.dataset.ver] = Object.assign({}, s.verifications[c.dataset.ver], { done: c.checked, updatedAt: U.nowISO() });
-    }, 'Verifica ' + c.dataset.ver + ': ' + (c.checked ? 'fatta' : 'da fare'))));
-    el.querySelectorAll('[data-verans]').forEach((i) => i.addEventListener('change', () => SOS.app.store.update((s) => {
-      s.verifications[i.dataset.verans] = Object.assign({}, s.verifications[i.dataset.verans], { answer: i.value.trim(), updatedAt: U.nowISO() });
-    }, 'Verifica ' + i.dataset.verans + ': risposta aggiornata')));
   }
 
   SOS.views = SOS.views || {};

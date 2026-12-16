@@ -8,6 +8,9 @@
  * apply(store, obj)     scrive registro delle attività e simulazioni (voto + resoconto di Claude),
  *                       dopo un'istantanea dei dati.
  *
+ * "ripasso" (cosa ripassare, entro quanti giorni e come) va in state.reviewPlan e riempie la sezione
+ * Ripasso; "ripassati" (argomenti ripassati oggi, con voto 1–5) registra i ripassi svolti.
+ *
  * Il resoconto delle simulazioni (comprensione, argomenti problematici, punti forti, testo)
  * lo scrive Claude: finisce in sim.review e alimenta la sezione Simulazioni.
  */
@@ -27,7 +30,9 @@
   function prompt(state, date) {
     const acts = E().effective(state).byDate[date] || [];
     const subjects = [...new Set(acts.map((a) => a.subject))];
-    const topics = SOS.PLAN.topics.filter((t) => subjects.includes(t.subject));
+    // Argomenti delle materie del giorno, più quelli con un ripasso già in programma
+    const plan = SOS.review.claudePlan(state);
+    const topics = SOS.PLAN.topics.filter((t) => subjects.includes(t.subject) || plan[t.id]);
     const sims = acts.filter((a) => a.kind === 'simulazione');
     const trace = (t) => t.id.split('-').reverse().join('/') + (t.part && t.part !== 'completa' ? ' (' + t.part + ')' : '');
     const L = [];
@@ -42,12 +47,16 @@
     if (sims.length) {
       L.push('- Simulazione: correggila come all’esame (correzione severa, voto in trentesimi), con punteggio per esercizio, errore principale (concettuale, calcolo, impostazione o distrazione), comprensione 1–5, argomenti problematici, punti forti e un resoconto di 3–5 righe: cosa è andato bene, cosa sbaglio, cosa fare alla prossima simulazione.');
     }
+    L.push('- "ripasso": gli argomenti che devo rivedere nei prossimi giorni (quelli andati male, incerti o da consolidare), con "tra_giorni" (1 = domani, 3, 7…) e "come": cosa rifare concretamente (es. "rifai l’Es.2 del 03/11/2021 senza appunti", "ripeti a voce la dimostrazione di Huygens"). Solo quello che serve davvero; se è andato tutto bene lascia l’elenco vuoto.');
+    L.push('- "ripassati": gli argomenti dei ripassi in programma (elenco in fondo) che oggi ho effettivamente ripassato, con "voto" 1–5 su come è andato. Quelli non ripassati non metterli: restano in programma.');
     L.push('- Rispondi con un solo blocco ```json``` con questa struttura, senza testo fuori dal blocco:');
     L.push('');
     const example = {
       app: 'STUDY OS', kind: KIND, date,
       attivita: [{ id: acts[0] ? acts[0].id : 'ID-ATTIVITÀ', stato: 'completata', minuti: 120, comprensione: 4, difficolta: '…', note: '…',
         da_riprendere: [topics[0] ? topics[0].id : 'ID-ARGOMENTO'], esercizi_non_riusciti: ['Es.1 del GG/MM/AAAA: cosa non è riuscito'] }],
+      ripasso: [{ argomento: topics[0] ? topics[0].id : 'ID-ARGOMENTO', tra_giorni: 1, come: '…' }],
+      ripassati: [{ argomento: 'ID-ARGOMENTO', voto: 4 }],
     };
     if (sims.length) {
       example.simulazioni = [{ attivita_id: sims[0].id, traccia: (sims[0].traces || []).map(trace).join(', ') || 'GG/MM/AAAA', minuti: 150, voto: 18, lode: false,
@@ -67,6 +76,11 @@
         ((a.traces || []).length ? ' · tracce: ' + a.traces.map(trace).join(', ') : '') +
         ((a.topics || []).length ? ' · argomenti: ' + a.topics.join(', ') : ''));
     }
+    L.push('');
+    const open = Object.values(plan).map((l) => l[0]).sort((a, b) => a.due.localeCompare(b.due));
+    L.push('Ripassi in programma (indicati nei giorni precedenti):');
+    if (!open.length) L.push('- nessuno');
+    for (const r of open) L.push('- ' + r.topicId + ' · entro il ' + U.fmtDate(r.due) + (r.how ? ' · ' + r.how : ''));
     L.push('');
     L.push('Argomenti (ID → nome):');
     for (const t of topics) L.push('- ' + t.id + ' → ' + t.name);
@@ -155,8 +169,26 @@
         existing: a ? SIM().forActivity(state, a.id) : null,
       });
     }
-    if (!logs.length && !sims.length) return { ok: false, error: 'La risposta non contiene dati da inserire.', warnings };
-    return { ok: true, date, logs, sims, warnings };
+    // Ripasso: cosa rivedere, entro quando e come
+    const plan = [];
+    for (const r of Array.isArray(obj.ripasso) ? obj.ripasso : []) {
+      if (!r || typeof r !== 'object') continue;
+      const tp = mapTopics(r.argomento || r.id);
+      if (!tp.ids.length) { warnings.push('Ripasso: argomento "' + txt(r.argomento) + '" non riconosciuto, ignorato.'); continue; }
+      const days = intIn(r.tra_giorni, 0, 60);
+      const due = U.isISODate(r.entro) ? r.entro : U.addDays(date, days != null ? days : 1);
+      plan.push({ topicId: tp.ids[0], due, how: txt(r.come) });
+    }
+    const reviewed = [];
+    for (const r of Array.isArray(obj.ripassati) ? obj.ripassati : []) {
+      if (!r || typeof r !== 'object') continue;
+      const tp = mapTopics(r.argomento || r.id);
+      const q = intIn(r.voto != null ? r.voto : r.comprensione, 1, 5);
+      if (!tp.ids.length || q == null) { warnings.push('Ripassati: "' + txt(r.argomento) + '" senza argomento riconosciuto o voto 1–5, ignorato.'); continue; }
+      reviewed.push({ topicId: tp.ids[0], quality: q });
+    }
+    if (!logs.length && !sims.length && !plan.length && !reviewed.length) return { ok: false, error: 'La risposta non contiene dati da inserire.', warnings };
+    return { ok: true, date, logs, sims, plan, reviewed, warnings };
   }
 
   // ---------- scrittura ----------
@@ -201,8 +233,26 @@
         }
         simsDone++;
       }
-    }, 'Giornata del ' + info.date + ' importata da Claude: ' + info.logs.length + ' attività, ' + simsDone + ' simulazioni');
-    return { logs: info.logs.length, sims: simsDone, warnings: info.warnings };
+      // Ripassi fatti oggi: registrati come ripassi (chiudono le indicazioni aperte)
+      st.reviews = st.reviews || [];
+      st.reviewPlan = st.reviewPlan || [];
+      for (const r of info.reviewed) {
+        const dup = st.reviews.find((x) => !x.deleted && x.topicId === r.topicId && x.date === info.date && x.source === 'claude');
+        if (dup) { dup.quality = r.quality; dup.updatedAt = now; continue; } // reimportare non duplica
+        const rev = { id: U.uid('rev-'), topicId: r.topicId, date: info.date, quality: r.quality, minutes: 0, note: 'da Claude', source: 'claude', createdAt: now, updatedAt: now };
+        st.reviews.push(rev);
+        SOS.review.closePlan(st, r.topicId, info.date, rev.id, now);
+      }
+      // Nuove indicazioni: sostituiscono quelle aperte sullo stesso argomento e quelle date lo stesso giorno
+      if (info.plan.length) {
+        const topicsNew = new Set(info.plan.map((p) => p.topicId));
+        for (const p of st.reviewPlan) {
+          if (!p.deleted && !p.doneAt && (topicsNew.has(p.topicId) || p.fromDate === info.date)) { p.deleted = true; p.updatedAt = now; }
+        }
+        for (const p of info.plan) st.reviewPlan.push({ id: U.uid('rp-'), topicId: p.topicId, due: p.due, how: p.how, fromDate: info.date, doneAt: null, doneBy: null, createdAt: now, updatedAt: now });
+      }
+    }, 'Giornata del ' + info.date + ' importata da Claude: ' + info.logs.length + ' attività, ' + simsDone + ' simulazioni, ' + info.plan.length + ' ripassi in programma, ' + info.reviewed.length + ' ripassati');
+    return { logs: info.logs.length, sims: simsDone, plan: info.plan.length, reviewed: info.reviewed.length, warnings: info.warnings };
   }
 
   // ---------- analisi delle simulazioni (sezione Simulazioni) ----------

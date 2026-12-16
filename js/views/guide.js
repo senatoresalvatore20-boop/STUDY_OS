@@ -12,8 +12,8 @@
 <li>Apri <b>Oggi</b>: vedi le attività del giorno con orario, materia, argomenti, tracce e tavole. L’attività in corso è evidenziata.</li>
 <li>Finita un’attività, tocca <b>Completata</b>, <b>Parziale</b> o <b>Non completata</b>. “Completata” registra il tempo previsto; “Parziale” apre subito il registro.</li>
 <li>Tocca <b>Registro</b> per i dettagli: tempo effettivo, comprensione 1–5, difficoltà, note, argomenti da riprendere, esercizi non riusciti. Se cambi la data “Svolta il”, l’attività conta come recuperata.</li>
-<li>La sera apri <b>Ripasso</b>: trovi gli argomenti di 1, 3 e 7 giorni prima (regola del piano) e la coda ordinata per priorità.</li>
-<li><b>A fine giornata con Claude:</b> in fondo a Oggi (o nella dashboard) c’è la scheda <b>Fine giornata con Claude</b>: <b>1 · Copia il prompt</b>, incollalo nella chat con Claude dove hai lavorato, poi copia la sua risposta (un blocco JSON) e premi <b>2 · Incolla risposta</b>: vedi l’anteprima e confermi. Registro e simulazioni si compilano da soli.</li>
+<li><b>A fine giornata con Claude:</b> in fondo a Oggi c’è la scheda <b>Fine giornata con Claude</b>. <b>1 · Copia il prompt</b>: è un messaggio già pronto con le attività del giorno. Incollalo nella chat con Claude dove hai studiato. Claude risponde con un blocco di testo (JSON): copialo tutto, torna in Oggi e premi <b>2 · Incolla risposta</b>, vedi l’anteprima e confermi. Registro, simulazioni e <b>Ripasso</b> si compilano da soli.</li>
+<li>In <b>Ripasso</b> trovi cosa ripassare, entro quando e <b>come</b> (lo indica Claude), più la coda calcolata dal registro. Quando ripassi un argomento premi <b>Ripassato</b>, oppure dillo a Claude la sera: lo segna lui nella risposta.</li>
 <li>Ogni qualche giorno esporta un <b>backup</b> dalla sezione Dati.</li>
 </ol>
 
@@ -22,17 +22,17 @@
 <p>Al primo avvio ci sono già due modifiche, richieste da te il 14 dicembre: 3 ore il 26 dicembre e il 2 gennaio (simulazione su una traccia 2023 di riserva / recupero di una simulazione saltata). Puoi disattivarle dalla sezione Piano.</p>
 
 <h2>Ripasso intelligente</h2>
-<p>Un argomento entra in coda quando lo studi, quando lo segni da riprendere o quando un’attività su di esso resta incompleta. La priorità considera ritardo, comprensione, errori, attività non completate, importanza per l’esame e vicinanza dell’esame. Gli intervalli (1, 3, 7, 14, 30 giorni) si cambiano in Ripasso.</p>
+<p>Un argomento entra in coda quando Claude lo indica a fine giornata (con il modo di ripassarlo), quando lo studi, quando lo segni da riprendere o quando un’attività su di esso resta incompleta. La priorità considera ritardo, comprensione, errori, attività non completate, importanza per l’esame e vicinanza dell’esame. Gli intervalli (1, 3, 7, 14, 30 giorni) si cambiano in Ripasso.</p>
 
 <h2>Simulazioni d’esame</h2>
 <p>Sulle attività di tipo <b>Simulazione</b> (registro del giorno e dashboard) c’è il pulsante <b>Start</b>: scegli la durata (2 ore predefinite, la durata del piano, 1 ora o a piacere) e premi Avvia. Da <b>Simulazioni</b> puoi anche avviare una <b>simulazione libera</b>.</p>
 <p>Il tempo si calcola dall’orario di inizio salvato, non da un contatore: resta giusto se chiudi la pagina, blocchi lo schermo o cambi scheda. Avvisi (suono, vibrazione e messaggio) a 30 e 10 minuti dalla fine e alla scadenza. Non c’è pausa: <b>Interrompi</b> ferma il tempo e la prova risulta “con interruzioni”. <b>Esercizio finito</b> segna i tempi parziali. <b>Consegna</b> registra il tempo effettivo; alla scadenza la prova si chiude da sola con la durata piena.</p>
 <p>Alla consegna (o alla scadenza) l’app ti porta <b>dritto nel registro</b> dell’attività: lì inserisci voto (0–30 e lode), punteggi per esercizio, traccia, errore principale e il <b>resoconto di Claude</b>, oppure incolli direttamente la risposta di Claude. Finché manca il voto la prova è <b>Da correggere</b>, poi diventa <b>Corretta</b>.</p>
-<p>In <b>Simulazioni → Andamento</b> vedi se il voto migliora o peggiora, la comprensione nel tempo e gli argomenti più problematici: li valuta Claude nei suoi resoconti, non tu.</p>
+<p>In <b>Simulazioni → Andamento</b> vedi se il voto migliora o peggiora, la comprensione nel tempo e gli argomenti più problematici: li valuta Claude nei suoi resoconti, non tu. In fondo c’è l’elenco delle <b>tracce dello scritto</b> con il voto preso su ciascuna.</p>
 <p><b>Su iPad:</b> Safari sospende le pagine in background, quindi un avviso che cade mentre lo schermo è bloccato compare (con il suono) appena riapri la pagina; la chiusura a scadenza registra comunque l’ora esatta. Il suono si attiva al primo tocco sulla pagina; lascia l’iPad non silenziato. Con la pagina del timer aperta lo schermo resta acceso.</p>
 
-<h2>AI Study Advisor</h2>
-<p>Scegli il periodo e premi <b>Copia testo per Claude</b>: incolla il testo nella chat. Scarica anche il <b>.json</b> e reimportalo in seguito per confrontare i progressi tra un report e l’altro.</p>
+<h2>Resoconto del periodo per Claude</h2>
+<p>Facoltativo, in <b>Dati e backup</b>: copia il resoconto degli ultimi 7 giorni (o di tutto il piano) e incollalo nella chat con Claude per una revisione più ampia. Per la giornata basta la scheda Fine giornata in Oggi.</p>
 
 <h2>Dati, backup, PC e iPad</h2>
 <ul>
