@@ -74,11 +74,52 @@
     const chipTopics = [...new Set([...(a.topics || []), ...(f.toReview || [])])];
     let dirty = !!useDraft || !!preset.status;
 
+    // ----- Simulazione: voto e resoconto si inseriscono qui, nel registro dell'attività -----
+    const SIM = SOS.sim;
+    const isSim = a.kind === 'simulazione';
+    const sim = isSim ? SIM.forActivity(s, actId) : null;
+    const simBusy = sim && (sim.status === 'running' || sim.status === 'paused');
+    if (isSim && !simBusy) {
+      const g = (sim && sim.grade) || {}, rv = (sim && sim.review) || {};
+      f.sim = Object.assign({
+        score: g.score != null ? String(g.score) : '', lode: !!g.lode, trace: sim ? sim.trace || '' : (a.traces || []).map((t) => t.id.split('-').reverse().join('/')).join(', '),
+        errorType: g.errorType || '', text: rv.text || '',
+        per: ['Es.1', 'Es.2'].map((lab) => { const p = (g.perExercise || []).find((x) => x.label === lab); return p ? p.score : ''; }),
+      }, (useDraft && draft.form.sim) || {});
+    }
+    const simSection = !isSim ? '' : simBusy
+      ? '<div class="callout info small" style="margin-bottom:12px">Simulazione in corso: voto e resoconto si inseriscono qui dopo la consegna. <a href="#/sim/timer">Apri il timer</a></div>'
+      : (() => {
+        const rv = (sim && sim.review) || {};
+        const times = sim ? SIM.exerciseTimes(sim) : [];
+        const claudeBits = [];
+        if (rv.understanding) claudeBits.push('comprensione <b>' + rv.understanding + '/5</b>');
+        if ((rv.problemTopics || []).length) claudeBits.push('argomenti problematici: ' + rv.problemTopics.map((id) => U.esc((E().topicsById[id] || { name: id }).name)).join(', '));
+        if (rv.strengths) claudeBits.push('punti forti: ' + U.esc(rv.strengths));
+        return '<fieldset class="card" style="margin:0 0 14px;padding:12px 14px"><legend class="small" style="font-weight:650;padding:0 6px">Simulazione: voto e resoconto</legend>' +
+          '<p class="small muted" style="margin-bottom:8px">' + (sim
+            ? (sim.imported ? 'Tempo registrato' : 'Tempo cronometrato') + ': <b>' + U.fmtMin(sim.actualMin) + '</b>' + (sim.endReason === 'scadenza' ? ' (a scadenza)' : '') +
+              (times.length ? ' · ' + times.map((m, i) => 'Es.' + (i + 1) + ' ' + m + ' min').join(', ') : '') + ' · ' + SIM.STATUS_LABEL[sim.status]
+            : 'Non cronometrata con l’app: salvando il voto la registro con il tempo effettivo indicato sotto.') + '</p>' +
+          '<div class="row" style="align-items:flex-end;gap:10px">' +
+          '<div class="field" style="margin:0"><label for="f-score">Voto (0–30)</label><input type="number" id="f-score" min="0" max="30" step="0.5" value="' + U.esc(f.sim.score) + '" style="width:110px;font-size:18px;font-weight:700"></div>' +
+          '<label class="row tight" style="margin-bottom:10px"><input type="checkbox" id="f-lode"' + (f.sim.lode ? ' checked' : '') + (Number(f.sim.score) === 30 ? '' : ' disabled') + '> e lode</label>' +
+          f.sim.per.map((v, i) => '<div class="field" style="margin:0"><label for="f-ex' + (i + 1) + '">Es.' + (i + 1) + '</label><input type="text" id="f-ex' + (i + 1) + '" value="' + U.esc(v) + '" placeholder="punti" style="width:90px"></div>').join('') +
+          '</div>' +
+          '<div class="grid g2" style="gap:0 12px;margin-top:10px"><div class="field"><label for="f-trace">Traccia svolta</label><input type="text" id="f-trace" value="' + U.esc(f.sim.trace) + '"></div>' +
+          '<div class="field"><label for="f-err">Errore principale</label><select id="f-err"><option value="">—</option>' +
+          Object.entries(SIM.ERROR_TYPES).map(([k, v]) => '<option value="' + k + '"' + (f.sim.errorType === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div></div>' +
+          '<div class="field"><label for="f-simtext">Resoconto di Claude</label><textarea id="f-simtext" rows="4" placeholder="Incolla qui il resoconto della correzione">' + U.esc(f.sim.text) + '</textarea>' +
+          (claudeBits.length ? '<span class="hint">Dal resoconto di Claude: ' + claudeBits.join(' · ') + '</span>' : '') + '</div>' +
+          '<button type="button" class="btn sm" data-claude>' + ui().icon('upload') + 'Incolla la risposta completa di Claude (JSON)</button></fieldset>';
+      })();
+
     const body =
       '<div class="row tight" style="margin-bottom:12px">' + ui().subjChip(a.subject) + '<span class="chip">' + ui().kindLabel(a.kind) + '</span>' +
       '<span class="chip outline">' + U.fmtDate(a.date) + ' · ' + ui().timeLabel(a) + '</span>' + (planned ? '<span class="chip outline">previste ' + U.fmtMin(planned) + '</span>' : '') + '</div>' +
       (a.detail ? '<p class="muted small">' + U.esc(a.detail) + '</p>' : '') +
       (useDraft ? '<div class="callout warn small" style="margin-bottom:12px">Ho ripristinato una bozza non salvata del ' + U.fmtStamp(draft.savedAt) + '. <button class="btn sm ghost" data-discard>Scarta bozza</button></div>' : '') +
+      simSection +
       '<div class="field"><span class="label">Stato</span><div class="seg" data-status>' +
       ['done', 'partial', 'not_done'].map((k) => '<button type="button" data-v="' + k + '" class="' + (f.status === k ? 'on' : '') + '">' + E().STATUS_LABEL[k] + '</button>').join('') + '</div></div>' +
       '<div class="grid g2" style="gap:0 16px">' +
@@ -117,6 +158,14 @@
           f.notes = $('#f-notes').value;
           f.toReviewText = $('#f-revtext').value;
           f.failedExercises = $('#f-failed').value;
+          if (f.sim && $('#f-score')) {
+            f.sim.score = $('#f-score').value.trim();
+            f.sim.lode = $('#f-lode').checked;
+            f.sim.per = [$('#f-ex1').value, $('#f-ex2').value];
+            f.sim.trace = $('#f-trace').value;
+            f.sim.errorType = $('#f-err').value;
+            f.sim.text = $('#f-simtext').value;
+          }
         };
         let finished = false; // dopo Salva/Elimina/Scarta la bozza ritardata non va più scritta
         const saveDraft = U.debounce(() => {
@@ -125,7 +174,21 @@
           try { localStorage.setItem(DRAFT + actId, JSON.stringify({ savedAt: U.nowISO(), form: f })); } catch (e) { /* ignora */ }
         }, 250);
         const touch = () => { dirty = true; saveDraft(); };
-        el.querySelectorAll('input, textarea').forEach((i) => i.addEventListener('input', touch));
+        el.querySelectorAll('input, textarea, select').forEach((i) => i.addEventListener('input', touch));
+        if ($('#f-score')) {
+          $('#f-score').addEventListener('input', () => {
+            const v = Number($('#f-score').value.replace(',', '.'));
+            $('#f-lode').disabled = v !== 30; if (v !== 30) $('#f-lode').checked = false;
+          });
+          $('#f-lode').addEventListener('change', touch);
+          $('[data-claude]').addEventListener('click', () => {
+            // Quello che hai già scritto resta nella bozza; i dati di Claude, se più recenti, hanno la precedenza.
+            if (dirty) { read(); try { localStorage.setItem(DRAFT + actId, JSON.stringify({ savedAt: U.nowISO(), form: f })); } catch (e) { /* ignora */ } }
+            finished = true;
+            doClose();
+            SOS.claudeUI.openImport(a.date);
+          });
+        }
         $('[data-status]').addEventListener('click', (e) => {
           const b = e.target.closest('button'); if (!b) return;
           f.status = b.dataset.v;
@@ -161,18 +224,41 @@
         const dis = $('[data-discard]');
         if (dis) dis.addEventListener('click', () => { finished = true; localStorage.removeItem(DRAFT + actId); dirty = false; doClose(); openLog(actId); });
         $('[data-cancel]').addEventListener('click', tryClose);
-        $('[data-save]').addEventListener('click', () => {
+        $('[data-save]').addEventListener('click', async () => {
           read();
           if (!f.status) return ui().toast('Scegli lo stato dell’attività.', 'error');
           if (f.minutes != null && (f.minutes < 0 || f.minutes > 24 * 60)) return ui().toast('Tempo non valido.', 'error');
           if (!U.isISODate(f.completedOn)) return ui().toast('Data di svolgimento non valida.', 'error');
+          const sv = f.sim && $('#f-score') ? f.sim : null;
+          const scoreN = sv && sv.score !== '' ? Number(sv.score.replace(',', '.')) : null;
+          if (scoreN != null && (!Number.isFinite(scoreN) || scoreN < 0 || scoreN > 30)) return ui().toast('Il voto deve essere un numero da 0 a 30.', 'error');
+          const cur = sim ? SIM.byId(store().state, sim.id) : null;
+          if (cur && cur.status === 'graded' && scoreN != null && (scoreN !== SIM.scoreOf(cur) || !!sv.lode !== !!cur.grade.lode) &&
+            !(await ui().confirmDialog('Sostituire il voto già salvato (' + U.esc(SIM.scoreLabel(cur)) + ') con ' + String(scoreN).replace('.', ',') + (sv.lode ? ' e lode' : '') + '?', { ok: 'Sostituisci' }))) return;
           const now = U.nowISO();
           const rec = {
             status: f.status, completedOn: f.completedOn, minutes: f.minutes == null ? (f.status === 'not_done' ? 0 : null) : f.minutes,
             understanding: f.understanding, difficulties: f.difficulties.trim(), notes: f.notes.trim(), toReview: f.toReview,
             toReviewText: f.toReviewText.trim(), failedExercises: f.failedExercises.trim(), createdAt: saved ? saved.createdAt : now, updatedAt: now,
           };
+          if (saved && saved.simulationId) rec.simulationId = saved.simulationId;
+          if (saved && saved.source) rec.source = saved.source;
           const ok = store().update((st) => { st.logs[actId] = rec; }, 'Registro salvato: ' + a.date + ' ' + a.title);
+          if (ok && sv && (scoreN != null || sv.text.trim() || sv.errorType || sv.per.some((x) => x.trim()))) {
+            // Simulazione non cronometrata: la registro adesso, con il tempo effettivo del registro
+            let simId = cur ? cur.id : null;
+            if (!simId) {
+              const rec2 = SIM.manualRecord({ activityId: actId, date: f.completedOn || a.date, title: a.title, trace: sv.trace, subject: a.subject,
+                minutes: f.minutes, start: a.start, plannedMin: planned });
+              store().update((st) => { st.simulations.push(rec2); if (st.logs[actId]) st.logs[actId].simulationId = rec2.id; }, 'Simulazione registrata dal registro: ' + a.title);
+              simId = rec2.id;
+            }
+            const per = sv.per.map((v, i) => ({ label: 'Es.' + (i + 1), score: v }));
+            if (scoreN != null) SIM.grade(store(), simId, { score: scoreN, lode: sv.lode, perExercise: per, trace: sv.trace, errorType: sv.errorType,
+              notes: (cur && cur.grade && cur.grade.notes) || '' });
+            const prevText = ((cur && cur.review) || {}).text || '';
+            if (sv.text.trim() !== prevText) SIM.setReview(store(), simId, { text: sv.text.trim() });
+          }
           if (ok) {
             finished = true;
             localStorage.removeItem(DRAFT + actId);

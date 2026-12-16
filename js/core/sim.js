@@ -206,6 +206,31 @@
     return { ok: true };
   }
 
+  /**
+   * Simulazione svolta senza il cronometro dell'app (registrata dal registro o importata da Claude):
+   * restituisce l'oggetto da aggiungere a state.simulations, già consegnato e da correggere.
+   * o: { activityId, date, title, trace, subject, minutes, start ('HH:MM'), plannedMin }
+   */
+  function manualRecord(o) {
+    const planned = o.plannedMin || DEFAULT_MIN;
+    const minutes = o.minutes != null && o.minutes > 0 ? Math.round(o.minutes) : planned;
+    const t0 = new Date(o.date + 'T' + (o.start || '09:00') + ':00').getTime();
+    return {
+      id: U.uid('sim-'), activityId: o.activityId || null, date: o.date,
+      title: (o.title || 'Simulazione').trim(), trace: (o.trace || '').trim(), subject: o.subject || 'MR',
+      durationMin: Math.max(planned, minutes), startedAt: iso(t0), endedAt: iso(t0 + minutes * 60000), endReason: 'consegna', actualMin: minutes,
+      pauses: [], laps: [], alerts: {}, interrupted: false, status: 'to_grade', grade: null, imported: true,
+      createdAt: U.nowISO(), updatedAt: U.nowISO(),
+    };
+  }
+
+  /** Resoconto della prova (di solito scritto da Claude): { text, strengths, understanding (1–5), problemTopics: [id], problemText }. */
+  function setReview(store, id, review) {
+    const s = byId(store.state, id);
+    if (!s) return false;
+    return patch(store, id, (x) => { x.review = Object.assign({}, x.review || {}, review, { at: U.nowISO() }); }, 'Resoconto della simulazione: ' + s.title);
+  }
+
   /** Eliminazione (segnata, non fisica, per non farla ricomparire nelle unioni di backup). */
   function remove(store, id) {
     const s = byId(store.state, id);
@@ -253,7 +278,7 @@
     DEFAULT_MIN, ALERTS, STATUS_LABEL, ERROR_TYPES, EXPORT_KIND,
     now, setClock, list, byId, active, finished, forActivity,
     elapsedMs, remainingMs, deadline, pausesMin, exerciseTimes, scoreOf, scoreLabel, summary,
-    start, pause, resume, lap, finish, check, grade, remove,
+    start, pause, resume, lap, finish, check, grade, remove, manualRecord, setReview,
     exportData, inspectImport, importData, fmtClock, fmtTime,
   };
 })();

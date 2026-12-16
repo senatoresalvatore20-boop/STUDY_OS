@@ -102,9 +102,16 @@ da quello aperto con doppio clic su `index.html`.
    - **Svolta il**: se l'hai fatta in un giorno diverso da quello previsto, cambia la data:
      l'attività conta come *recuperata* e le ore vanno su quel giorno.
    - Se chiudi senza salvare, la **bozza** resta e te la ripropone alla riapertura.
-4. La sera apri **Ripasso**: argomenti di 1, 3 e 7 giorni prima e coda per priorità.
+4. **A fine giornata, con Claude** (al posto di compilare tutto a mano):
+   - in **Oggi** tocca **Prompt per Claude** → **Copia prompt** e mandalo nella chat con Claude dove hai fatto
+     esercizi, correzioni e simulazione; il prompt contiene le attività del giorno con i loro ID e gli argomenti;
+   - Claude risponde con un blocco JSON: copialo, torna in **Oggi** → **Incolla risposta di Claude**;
+   - vedi l'anteprima di cosa verrà scritto (stato, tempo, comprensione, note, argomenti da riprendere,
+     esercizi non riusciti, voto e resoconto della simulazione) e premi **Inserisci nel registro**.
+     Se aggiorna registrazioni già presenti te lo chiede, e prima salva un'istantanea dei dati.
+5. La sera apri **Ripasso**: argomenti di 1, 3 e 7 giorni prima e coda per priorità.
    Dopo un ripasso tocca **Ripassato** e dai un voto da 1 a 5.
-5. Ogni 2–3 giorni: **Dati → Esporta backup** (la dashboard te lo ricorda).
+6. Ogni 2–3 giorni: **Dati → Esporta backup** (la dashboard te lo ricorda).
 
 ---
 
@@ -179,14 +186,28 @@ Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 - **Annulla la prova…** la elimina (con conferma).
 
 **Dopo la prova**
-- Lo stato diventa **Da correggere**: lo vedi nel registro del giorno, nella dashboard e nel calendario.
-- **Inserisci voto**: voto totale 0–30 (con *e lode* se 30), punteggi per esercizio (facoltativi), traccia svolta, tipo di errore principale (concettuale, calcolo, impostazione, distrazione), note. Salvato il voto, lo stato diventa **Corretta**.
+- Alla **consegna** (o alla scadenza) l'app ti porta **dritto nel registro** dell'attività: in alto c'è il riquadro
+  **Simulazione: voto e resoconto** con voto 0–30 (*e lode* se 30), punteggi Es.1 ed Es.2, traccia svolta,
+  errore principale (concettuale, calcolo, impostazione, distrazione) e **Resoconto di Claude**.
+  Salvato il voto, lo stato diventa **Corretta**; finché manca è **Da correggere** (registro, dashboard, calendario).
+- Il modo più veloce: correggi la prova in chat con Claude e usa **Incolla risposta di Claude** (anche dal riquadro):
+  voto, punteggi, errore, **comprensione 1–5, argomenti problematici, punti forti e resoconto** li scrive Claude.
+- Se hai fatto la simulazione senza il timer dell'app, scrivi il tempo nel registro e il voto nel riquadro:
+  la prova viene registrata lo stesso (risulta “tempo registrato”, non cronometrato).
 - L'attività del piano viene segnata come **completata** con il tempo effettivo.
+- Le simulazioni libere (senza attività del piano) usano la finestra **Inserisci voto**.
 
 **Storico e grafico** (sezione Simulazioni)
 - In alto: simulazioni svolte, tempo medio, voto medio, ultimo voto, miglior voto, quante sono da correggere.
 - Grafico: tempo effettivo (barre blu, asse sinistro 0–180 min), voto (linea arancione, asse destro 0–30), media mobile del tempo sulle ultime 3 prove (tratteggiata), linee a 18 e al tuo **obiettivo di voto** (impostabile sopra il grafico). Passa sopra o tocca una colonna per tutti i dettagli.
-- Tabella: data, traccia, tempo effettivo, tempi per esercizio, voto, errore, note. Da qui modifichi un voto o elimini una prova (con conferma).
+- **Andamento**, dai voti e dai resoconti di Claude:
+  - tendenza del voto: con 4 o più prove la media delle ultime 3 rispetto alle 3 precedenti, prima l'ultimo voto
+    rispetto ai precedenti (▲ in miglioramento, ▼ in peggioramento, ■ stabile);
+  - **comprensione nel tempo** (giudizio di Claude, 1–5, una linea per prova);
+  - **argomenti più problematici**: quante volte Claude li ha indicati e l'ultima volta (le prove recenti pesano di più);
+  - l'**ultimo resoconto di Claude**.
+- Tabella: data, traccia, tempo effettivo, tempi per esercizio, voto, errore, resoconto (**Leggi** per il testo intero).
+  **Registro** apre la registrazione della prova, dove modifichi voto e resoconto; la ✕ elimina una prova (con conferma).
 - **Esporta JSON / Importa JSON**: solo le simulazioni. All'importazione quelle già presenti non vengono duplicate. Le simulazioni sono comprese anche nel backup completo e nel report per Claude.
 
 **iPad (Safari): limiti da sapere**
@@ -262,10 +283,11 @@ Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 │   ├── core/stats.js       statistiche
 │   ├── core/sim.js         simulazioni: tempo da orari salvati, avvisi, voto, esporta/importa
 │   ├── core/report.js      report per Claude
+│   ├── core/claude.js      prompt del giorno per Claude e import della sua risposta (registro + simulazioni)
 │   ├── ui/                 componenti, grafici, moduli di registrazione
 │   ├── views/              le sezioni dell'app (views/sim.js: timer e storico delle simulazioni)
 │   └── app.js              avvio e navigazione
-└── tests/index.html        test automatici (apri nel browser: 41 controlli)
+└── tests/index.html        test automatici (apri nel browser: 46 controlli)
 ```
 
 Per aggiornare l'app servita online dopo una modifica ai file, cambia `VERSION` in `sw.js`.

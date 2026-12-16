@@ -479,6 +479,94 @@
     ok(md.includes('## Simulazioni d’esame') && md.includes('traccia 10/01/2024') && md.includes('voto: 21/30') && md.includes('Es.1 30 min, Es.2 65 min'), 'testo del report');
   }));
 
+  // ------------------------------------------------------------------ scambio con Claude (chat)
+  const C = SOS.claude;
+  const giornata = () => ({
+    app: 'STUDY OS', kind: 'studyos-giornata', date: '2026-12-16',
+    attivita: [
+      { id: '2026-12-16_0900_MR_teoria', stato: 'completata', minuti: 110, comprensione: 4, note: 'Huygens dimostrato a voce.', da_riprendere: ['MR-E1-BAR', 'Baricentro', 'fori come masse negative'] },
+      { id: '2026-12-16_1115_MR_esercizi', stato: 'parziale', minuti: 90, comprensione: 3, difficolta: 'Segni dei prodotti d’inerzia.', esercizi_non_riusciti: ['Es.1 del 15/10/2020: retta nello spazio'] },
+      { id: 'attivita-inesistente', stato: 'completata' },
+    ],
+    simulazioni: [{ attivita_id: '2026-12-16_1400_MR_simulazione', traccia: '03/11/2021', minuti: 150, voto: 17, lode: false,
+      punteggi: [{ esercizio: 'Es.1', punti: '11/15' }, { esercizio: 'Es.2', punti: '6/15' }], errore_principale: 'impostazione', comprensione: 3,
+      argomenti_problematici: ['MR-E2-LAG', 'MR-E2-EQU'], punti_forti: 'Baricentro ok.', resoconto: 'Es.2 impostato male: Lagrangiana senza il termine potenziale della molla.' }],
+  });
+
+  test('Claude: prompt del giorno con ID delle attività, argomenti e struttura da restituire', () => {
+    const st = newStore(); st.load();
+    const p = C.prompt(st.state, '2026-12-16');
+    ok(p.includes('2026-12-16_1115_MR_esercizi') && p.includes('2026-12-16_1400_MR_simulazione'), 'ID delle attività');
+    ok(p.includes('MR-E1-BAR → Baricentro'), 'elenco degli argomenti');
+    ok(p.includes('"kind": "studyos-giornata"') && p.includes('"simulazioni"') && p.includes('"resoconto"'), 'struttura JSON con la simulazione');
+    ok(p.includes('03/11/2021'), 'traccia effettiva (dopo la modifica del 16/12)');
+    ok(!C.prompt(st.state, '2026-12-25').includes('"simulazioni"'), 'senza simulazioni se il giorno non ne ha');
+  });
+  test('Claude: lettura della risposta (blocco ```json```, virgolette tipografiche, virgole finali)', () => {
+    eq(C.parse('Ecco:\n```json\n{"a": 1}\n```\nFine').a, 1);
+    eq(C.parse('{“a”: [1, 2,],}').a, [1, 2]);
+    let err = null; try { C.parse('niente json qui'); } catch (e) { err = e.message; }
+    ok(err && err.includes('JSON'), 'errore chiaro');
+  });
+  test('Claude: giornata importata nel registro, simulazione registrata con voto e resoconto', () => {
+    const st = newStore(); st.load();
+    const info = C.inspect(st.state, giornata());
+    ok(info.ok); eq(info.logs.length, 2); eq(info.sims.length, 1);
+    ok(info.warnings.some((w) => w.includes('attivita-inesistente')), 'avviso per l’attività sconosciuta');
+    const r = C.apply(st, giornata());
+    eq([r.logs, r.sims], [2, 1]);
+    const L = st.state.logs;
+    eq([L['2026-12-16_0900_MR_teoria'].status, L['2026-12-16_0900_MR_teoria'].minutes, L['2026-12-16_0900_MR_teoria'].understanding], ['done', 110, 4]);
+    eq(L['2026-12-16_0900_MR_teoria'].toReview, ['MR-E1-BAR'], 'ID e nomi degli argomenti, senza doppioni');
+    eq(L['2026-12-16_0900_MR_teoria'].toReviewText, 'fori come masse negative', 'argomento non riconosciuto come testo');
+    eq([L['2026-12-16_1115_MR_esercizi'].status, L['2026-12-16_1115_MR_esercizi'].failedExercises], ['partial', 'Es.1 del 15/10/2020: retta nello spazio']);
+    const sims = SIM.finished(st.state);
+    eq(sims.length, 1);
+    const s = sims[0];
+    eq([s.activityId, s.date, s.trace, s.actualMin, s.status, SIM.scoreOf(s), s.grade.errorType], ['2026-12-16_1400_MR_simulazione', '2026-12-16', '03/11/2021', 150, 'graded', 17, 'impostazione']);
+    eq(s.grade.perExercise, [{ label: 'Es.1', score: '11/15' }, { label: 'Es.2', score: '6/15' }]);
+    eq([s.review.understanding, s.review.problemTopics, s.review.strengths], [3, ['MR-E2-LAG', 'MR-E2-EQU'], 'Baricentro ok.']);
+    eq([L['2026-12-16_1400_MR_simulazione'].status, L['2026-12-16_1400_MR_simulazione'].minutes, L['2026-12-16_1400_MR_simulazione'].simulationId], ['done', 150, s.id]);
+    ok(st.listSnapshots().some((x) => x.label.startsWith('prima-di-import-claude')), 'istantanea prima dell’import');
+    // Reimportare la stessa risposta aggiorna, non duplica
+    C.apply(st, giornata());
+    eq(SIM.finished(st.state).length, 1, 'nessuna simulazione doppia');
+  });
+  test('Claude: voto e resoconto vanno sulla simulazione cronometrata, senza crearne un’altra', () => withClock(() => {
+    const st = newStore(); st.load();
+    at(0); const id = SIM.start(st, { activityId: simAct().id, title: 'Prova', trace: '03/11/2021' }).sim.id;
+    at(95); SIM.finish(st, id, 'consegna');
+    C.apply(st, giornata());
+    const all = SIM.finished(st.state);
+    eq(all.length, 1);
+    eq([all[0].id, all[0].actualMin, SIM.scoreOf(all[0]), all[0].review.text.slice(0, 6)], [id, 95, 17, 'Es.2 i'], 'tempo cronometrato conservato');
+  }));
+  test('Claude: andamento delle simulazioni (tendenza del voto, argomenti problematici)', () => {
+    const st = newStore(); st.load();
+    const mk = (date, voto, probs) => {
+      const s = SIM.manualRecord({ date, title: 'P', minutes: 120 });
+      s.status = 'graded'; s.grade = { score: voto, lode: false, perExercise: [], errorType: '', notes: '' };
+      s.review = { understanding: 3, problemTopics: probs };
+      st.update((x) => { x.simulations.push(s); }, null);
+    };
+    mk('2026-12-16', 14, ['MR-E2-LAG']); mk('2026-12-17', 16, ['MR-E2-LAG', 'MR-E1-RET']); mk('2026-12-18', 15, ['MR-E2-EQU']);
+    mk('2026-12-19', 19, ['MR-E2-LAG']); mk('2026-12-20', 20, []); mk('2026-12-21', 22, []);
+    const t = C.scoreTrend(st.state);
+    eq([t.last, t.prev, t.dir], [20.333333333333332, 15, 'up']);
+    const p = C.problemTopics(st.state);
+    eq([p[0].id, p[0].count, p[0].last], ['MR-E2-LAG', 3, '2026-12-19']);
+    eq(p.length, 3);
+    // Con due sole prove: ultimo voto rispetto al precedente
+    const st2 = newStore(); st2.load();
+    for (const [d, v] of [['2026-12-16', 17], ['2026-12-17', 21]]) {
+      const s = SIM.manualRecord({ date: d, title: 'P', minutes: 120 });
+      s.status = 'graded'; s.grade = { score: v, lode: false, perExercise: [], errorType: '', notes: '' };
+      st2.update((x) => { x.simulations.push(s); }, null);
+    }
+    const t2 = C.scoreTrend(st2.state);
+    eq([t2.k, t2.last, t2.prev, t2.dir], [1, 21, 17, 'up']);
+  });
+
   test('Grafico combinato: funziona con 1 e 2 prove, assi e riferimenti', () => {
     const mkPt = (t, v) => ({ label: 'x', time: t, score: v, tip: 'tip' });
     const series = [{ key: 't', color: 'red' }, { key: 'v', color: 'blue' }, { key: 'm', color: 'red' }, { key: 'r', color: 'green' }, { key: 'g', color: 'black' }];

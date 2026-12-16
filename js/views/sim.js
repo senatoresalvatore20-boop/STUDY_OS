@@ -109,6 +109,7 @@
     if (!S || !SOS.app || !store().state) return;
     const res = S.check(store());
     if (res.alert) showAlert(res.alert, res.expired || res.sim);
+    if (res.expired && document.visibilityState === 'visible') goToLog(res.expired);
     const a = S.active(store().state);
     paintClocks();
     if (baseTitle === null || !/^⏱/.test(document.title)) baseTitle = document.title;
@@ -185,10 +186,22 @@
     });
   }
 
+  /**
+   * Fine della prova: si va dritti al registro dell'attività del piano, dove si inseriscono voto,
+   * punteggi, errore e resoconto di Claude. Le simulazioni libere (senza attività) usano la finestra del voto.
+   */
+  function goToLog(sim) {
+    const a = sim.activityId ? SOS.engine.effective(store().state).byId[sim.activityId] : null;
+    if (a) SOS.app.go('#/day/' + a.date + '/' + encodeURIComponent(a.id));
+    else if (sim.status === 'to_grade') { SOS.app.go('#/sim/timer'); openGrade(sim.id); }
+    else SOS.app.go('#/sim/timer');
+  }
+
   // ---------- voto ----------
   function openGrade(id) {
     const S = SIM(), s = S.byId(store().state, id);
     if (!s) return;
+    if (s.activityId && SOS.engine.effective(store().state).byId[s.activityId]) return goToLog(s);
     const g = s.grade || {};
     const times = S.exerciseTimes(s);
     const nEx = Math.max(2, times.length, (g.perExercise || []).length);
@@ -268,6 +281,62 @@
       k('Miglior voto', z.best ? U.esc(S.scoreLabel(z.best)) : '—', z.best ? U.fmtDate(z.best.date) : '') + '</div>';
   }
 
+  // ---------- andamento (dai voti e dai resoconti di Claude) ----------
+  const fmt1 = (v) => (Math.round(v * 10) / 10).toLocaleString('it-IT');
+  function understandingSpec(state) {
+    const done = SIM().finished(state).filter((s) => s.review && s.review.understanding);
+    return {
+      title: 'Comprensione secondo Claude', height: 200, yMin: 1, yMax: 5, yFmt: (v) => fmt1(v),
+      labels: done.map((s) => U.fmtDate(s.date, { noWeekday: true })),
+      tipTitle: (i) => U.fmtDate(done[i].date, { long: true }) + (done[i].trace ? ' · ' + U.esc(done[i].trace) : ''),
+      series: [{ key: 'u', name: 'Comprensione (1–5)', color: 'var(--simB)', values: done.map((s) => s.review.understanding) }],
+    };
+  }
+  function progressCard(state) {
+    const S = SIM(), C = SOS.claude;
+    const tr = C.scoreTrend(state);
+    const probs = C.problemTopics(state).slice(0, 8);
+    const withReview = S.finished(state).filter((s) => s.review && (s.review.text || s.review.understanding));
+    const last = withReview[withReview.length - 1];
+    const arrow = tr ? (tr.dir === 'up' ? '▲ in miglioramento' : tr.dir === 'down' ? '▼ in peggioramento' : '■ stabile') : '';
+    const color = tr ? (tr.dir === 'up' ? 'var(--done)' : tr.dir === 'down' ? 'var(--notdone)' : 'var(--muted)') : '';
+    let h = '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Andamento</h2><span class="small muted">voti, comprensione e argomenti dai resoconti di Claude</span></div>';
+    h += '<p style="margin-bottom:12px">' + (tr
+      ? (tr.k === 1 ? 'Ultimo voto: <b>' + fmt1(tr.last) + '</b> (' + (tr.kPrev === 1 ? 'prima ' : 'media delle ' + tr.kPrev + ' precedenti ') + fmt1(tr.prev) + ')'
+        : 'Media delle ultime 3: <b>' + fmt1(tr.last) + '</b> (le ' + tr.kPrev + ' precedenti: ' + fmt1(tr.prev) + ')') +
+        ' · <b style="color:' + color + '">' + arrow + ' (' + (tr.delta > 0 ? '+' : '') + fmt1(tr.delta) + ')</b>'
+      : '<span class="muted">La tendenza del voto compare dalla seconda simulazione corretta.</span>') + '</p>';
+    h += '<div class="grid g2" style="align-items:start"><div><h4>Comprensione nel tempo</h4>' +
+      (withReview.some((s) => s.review.understanding) ? '<div id="sim-underst"></div>' : ui.emptyState('Compare quando Claude dà il giudizio di comprensione di una simulazione.')) + '</div>' +
+      '<div><h4>Argomenti più problematici</h4>' + SOS.charts.hbars({
+        items: probs.map((p) => ({ label: (SOS.engine.topicsById[p.id] || { name: p.id }).name, value: p.count, valueLabel: p.count + (p.count === 1 ? ' volta' : ' volte') + ' · ultima ' + U.fmtDate(p.last), color: 'var(--partial)' })),
+        empty: 'Compaiono quando Claude indica gli argomenti problematici di una simulazione.',
+      }) + '</div></div>';
+    if (last && last.review.text) {
+      h += '<div class="callout info" style="margin-top:14px"><b>Ultimo resoconto di Claude</b> · ' + U.fmtDate(last.date, { long: true }) + (last.trace ? ' · traccia ' + U.esc(last.trace) : '') +
+        '<div style="margin-top:6px;white-space:pre-wrap">' + U.esc(last.review.text) + '</div>' +
+        (last.review.strengths ? '<div class="small" style="margin-top:6px"><b>Punti forti:</b> ' + U.esc(last.review.strengths) + '</div>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function openReview(id) {
+    const S = SIM(), s = S.byId(store().state, id);
+    if (!s || !s.review) return;
+    const r = s.review;
+    ui.modal({
+      title: 'Resoconto · ' + U.fmtDate(s.date, { long: true }),
+      body: '<p class="small muted">' + U.esc(s.trace ? 'Traccia ' + s.trace : s.title) + ' · voto ' + U.esc(S.scoreLabel(s)) +
+        (s.grade && s.grade.perExercise.length ? ' (' + s.grade.perExercise.map((p) => U.esc(p.label + ' ' + p.score)).join(', ') + ')' : '') +
+        (s.grade && s.grade.errorType ? ' · errore: ' + S.ERROR_TYPES[s.grade.errorType] : '') + '</p>' +
+        (r.text ? '<div style="white-space:pre-wrap;margin-top:10px">' + U.esc(r.text) + '</div>' : '') +
+        (r.strengths ? '<p style="margin-top:10px"><b>Punti forti:</b> ' + U.esc(r.strengths) + '</p>' : '') +
+        (r.understanding ? '<p style="margin-top:6px"><b>Comprensione:</b> ' + r.understanding + '/5</p>' : '') +
+        ((r.problemTopics || []).length ? '<p style="margin-top:6px"><b>Argomenti problematici:</b> ' + r.problemTopics.map((t) => U.esc((SOS.engine.topicsById[t] || { name: t }).name)).join(', ') + '</p>' : '') +
+        (r.problemText ? '<p class="small faint">' + U.esc(r.problemText) + '</p>' : ''),
+      foot: '<button class="btn primary" data-close>Chiudi</button>',
+    });
+  }
+
   // ---------- schermata del timer ----------
   function renderTimer(el) {
     const S = SIM(), st = store().state, s = S.active(st);
@@ -313,7 +382,7 @@
       const mins = Math.max(1, Math.round(S.elapsedMs(s) / 60000));
       if (!(await ui.confirmDialog('Consegnare adesso? Il tempo effettivo registrato sarà <b>' + U.fmtMin(Math.min(mins, s.durationMin)) + '</b>. La simulazione passerà a “Da correggere”.', { ok: 'Consegna', cancel: 'Continua la prova' }))) return;
       const done = S.finish(store(), s.id, 'consegna');
-      if (done) { ui.toast('Consegnata: ' + U.fmtMin(done.actualMin), 'ok'); SOS.app.go('#/sim/timer'); }
+      if (done) { ui.toast('Consegnata: ' + U.fmtMin(done.actualMin) + '. Inserisci voto e resoconto nel registro.', 'ok'); goToLog(done); }
     }));
     if ($('[data-pause]')) $('[data-pause]').addEventListener('click', async () => {
       if (!(await ui.confirmDialog('Interrompere la prova? Il tempo si ferma finché non premi Riprendi, l’interruzione viene registrata e la simulazione risulterà <b>con interruzioni</b>.', { ok: 'Interrompi', cancel: 'Continua' }))) return;
@@ -338,7 +407,8 @@
         '<span class="sim-mini" data-simclock="' + act.id + '">' + S.fmtClock(S.remainingMs(act)) + '</span><span><b>' + U.esc(act.title) + '</b><br><span class="small">' +
         S.STATUS_LABEL[act.status] + ' · tocca per aprire il timer</span></span></a>';
     }
-    h += '<div class="row" style="margin-bottom:16px"><button class="btn primary" data-new>' + ui.icon('clock') + 'Nuova simulazione libera</button><span class="spacer"></span>' +
+    h += '<div class="row" style="margin-bottom:16px"><button class="btn primary" data-new>' + ui.icon('clock') + 'Nuova simulazione libera</button>' +
+      '<button class="btn" data-cimport title="Voto e resoconto della correzione fatta in chat con Claude">' + ui.icon('upload') + 'Incolla risposta di Claude</button><span class="spacer"></span>' +
       '<button class="btn" data-export>' + ui.icon('download') + 'Esporta JSON</button>' +
       '<label class="btn">' + ui.icon('upload') + 'Importa JSON<input type="file" id="sim-import" accept=".json,application/json" hidden></label></div>';
     h += summaryKpis(st);
@@ -346,6 +416,7 @@
       '<label class="small muted" for="sim-goal">Obiettivo di voto</label><input type="number" id="sim-goal" min="18" max="30" step="1" value="' + (st.settings.simGoal != null ? st.settings.simGoal : '') + '" placeholder="—" style="width:80px">' +
       '<label class="small muted" for="sim-def" style="margin-left:10px">Durata predefinita</label><input type="number" id="sim-def" min="5" max="600" step="5" value="' + (st.settings.simDefaultMin || S.DEFAULT_MIN) + '" style="width:90px"><span class="small muted">min</span></div>' +
       '<div id="sim-chart"></div></div>';
+    h += progressCard(st);
     h += '<div class="card" style="margin-top:16px"><div class="card-head"><h2>Storico</h2><span class="chip">' + rows.length + '</span></div>' +
       (rows.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Traccia</th><th class="num">Tempo</th><th>Tempi per esercizio</th><th class="num">Voto</th><th>Errore</th><th>Note</th><th></th></tr></thead><tbody>' +
         rows.map((s) => {
@@ -357,12 +428,18 @@
             '<td class="small">' + (times.length ? times.map((m, i) => 'Es.' + (i + 1) + ' ' + m + '′').join('<br>') : '—') + '</td>' +
             '<td class="num"><b>' + U.esc(S.scoreLabel(s)) + '</b>' + (s.grade && s.grade.perExercise.length ? '<div class="small faint">' + s.grade.perExercise.map((p) => U.esc(p.label + ' ' + p.score)).join(' · ') + '</div>' : '') + '</td>' +
             '<td class="small">' + (s.grade && s.grade.errorType ? S.ERROR_TYPES[s.grade.errorType] : '—') + '</td>' +
-            '<td class="small" style="max-width:240px">' + U.esc((s.grade && s.grade.notes) || '') + '</td>' +
-            '<td style="white-space:nowrap"><button class="btn sm' + (s.status === 'to_grade' ? ' primary' : '') + '" data-simgrade="' + s.id + '">' + (s.status === 'to_grade' ? 'Inserisci voto' : 'Modifica') + '</button>' +
+            '<td class="small" style="max-width:260px">' + (s.review && s.review.text
+              ? U.esc(s.review.text.slice(0, 140)) + (s.review.text.length > 140 ? '…' : '') + ' <button class="btn sm ghost" data-review="' + s.id + '">Leggi</button>'
+              : U.esc((s.grade && s.grade.notes) || '')) + '</td>' +
+            '<td style="white-space:nowrap"><button class="btn sm' + (s.status === 'to_grade' ? ' primary' : '') + '" data-simgrade="' + s.id + '">' + (s.status === 'to_grade' ? 'Inserisci voto' : s.activityId ? 'Registro' : 'Modifica') + '</button>' +
             '<button class="btn sm ghost" data-del="' + s.id + '" aria-label="Elimina">' + ui.icon('x') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>' : ui.emptyState('Nessuna simulazione ancora. Usa Start sulle attività di simulazione nel registro del giorno, oppure “Nuova simulazione libera”.')) + '</div>';
     el.innerHTML = h;
     SOS.charts.mount(el.querySelector('#sim-chart'), 'combo', chartSpec(st));
+    const uc = el.querySelector('#sim-underst');
+    if (uc) SOS.charts.mount(uc, 'lines', understandingSpec(st));
+    el.querySelector('[data-cimport]').addEventListener('click', () => SOS.claudeUI.openImport(null));
+    el.querySelectorAll('[data-review]').forEach((b) => b.addEventListener('click', () => openReview(b.dataset.review)));
     bind(el);
     paintClocks();
     el.querySelector('[data-new]').addEventListener('click', () => openStart(null));
@@ -400,7 +477,7 @@
     setNum('#sim-def', 'simDefaultMin', 5, 600, 'Durata predefinita delle simulazioni');
   }
 
-  SOS.simUI = { init, tick, actBlock, bind, openStart, openGrade, chartSpec, summaryKpis, statusChip, Sound, showAlert };
+  SOS.simUI = { init, tick, actBlock, bind, openStart, openGrade, goToLog, chartSpec, summaryKpis, statusChip, Sound, showAlert };
   SOS.views = SOS.views || {};
   SOS.views.sim = {
     title: 'Simulazioni',

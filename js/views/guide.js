@@ -13,6 +13,7 @@
 <li>Finita un’attività, tocca <b>Completata</b>, <b>Parziale</b> o <b>Non completata</b>. “Completata” registra il tempo previsto; “Parziale” apre subito il registro.</li>
 <li>Tocca <b>Registro</b> per i dettagli: tempo effettivo, comprensione 1–5, difficoltà, note, argomenti da riprendere, esercizi non riusciti. Se cambi la data “Svolta il”, l’attività conta come recuperata.</li>
 <li>La sera apri <b>Ripasso</b>: trovi gli argomenti di 1, 3 e 7 giorni prima (regola del piano) e la coda ordinata per priorità.</li>
+<li><b>A fine giornata con Claude:</b> in Oggi tocca <b>Prompt per Claude</b>, copialo nella chat con Claude dove hai lavorato, poi copia la sua risposta (un blocco JSON) e usa <b>Incolla risposta di Claude</b>: vedi l’anteprima e confermi. Registro e simulazioni si compilano da soli.</li>
 <li>Ogni qualche giorno esporta un <b>backup</b> dalla sezione Dati.</li>
 </ol>
 
@@ -26,7 +27,8 @@
 <h2>Simulazioni d’esame</h2>
 <p>Sulle attività di tipo <b>Simulazione</b> (registro del giorno e dashboard) c’è il pulsante <b>Start</b>: scegli la durata (2 ore predefinite, la durata del piano, 1 ora o a piacere) e premi Avvia. Da <b>Simulazioni</b> puoi anche avviare una <b>simulazione libera</b>.</p>
 <p>Il tempo si calcola dall’orario di inizio salvato, non da un contatore: resta giusto se chiudi la pagina, blocchi lo schermo o cambi scheda. Avvisi (suono, vibrazione e messaggio) a 30 e 10 minuti dalla fine e alla scadenza. Non c’è pausa: <b>Interrompi</b> ferma il tempo e la prova risulta “con interruzioni”. <b>Esercizio finito</b> segna i tempi parziali. <b>Consegna</b> registra il tempo effettivo; alla scadenza la prova si chiude da sola con la durata piena.</p>
-<p>Dopo la prova lo stato è <b>Da correggere</b> (visibile in registro, dashboard e calendario) finché non inserisci il voto (0–30 e lode, punteggi per esercizio, traccia, tipo di errore, note): poi diventa <b>Corretta</b>. L’attività del piano viene segnata come completata con il tempo effettivo.</p>
+<p>Alla consegna (o alla scadenza) l’app ti porta <b>dritto nel registro</b> dell’attività: lì inserisci voto (0–30 e lode), punteggi per esercizio, traccia, errore principale e il <b>resoconto di Claude</b>, oppure incolli direttamente la risposta di Claude. Finché manca il voto la prova è <b>Da correggere</b>, poi diventa <b>Corretta</b>.</p>
+<p>In <b>Simulazioni → Andamento</b> vedi se il voto migliora o peggiora, la comprensione nel tempo e gli argomenti più problematici: li valuta Claude nei suoi resoconti, non tu.</p>
 <p><b>Su iPad:</b> Safari sospende le pagine in background, quindi un avviso che cade mentre lo schermo è bloccato compare (con il suono) appena riapri la pagina; la chiusura a scadenza registra comunque l’ora esatta. Il suono si attiva al primo tocco sulla pagina; lascia l’iPad non silenziato. Con la pagina del timer aperta lo schermo resta acceso.</p>
 
 <h2>AI Study Advisor</h2>

@@ -90,6 +90,8 @@
       perExercise: s.grade ? s.grade.perExercise : [],
       errorType: s.grade && s.grade.errorType ? SIM.ERROR_TYPES[s.grade.errorType] : '',
       notes: s.grade ? s.grade.notes : '',
+      review: s.review ? { text: s.review.text || '', understanding: s.review.understanding || null,
+        problemTopics: (s.review.problemTopics || []).map((t) => (E().topicsById[t] || {}).name || t) } : null,
     })) : [];
     const simSum = SIM ? SIM.summary(state) : null;
 
@@ -196,6 +198,9 @@
       if (s.perExercise.length) line += ' (' + s.perExercise.map((p) => p.label + ' ' + p.score).join(', ') + ')';
       if (s.errorType) line += ' · errore principale: ' + s.errorType;
       if (s.notes) line += '\n  - Note: ' + s.notes.replace(/\n/g, ' ');
+      if (s.review && s.review.understanding) line += '\n  - Comprensione (tuo giudizio precedente): ' + s.review.understanding + '/5';
+      if (s.review && s.review.problemTopics.length) line += '\n  - Argomenti problematici: ' + s.review.problemTopics.join(', ');
+      if (s.review && s.review.text) line += '\n  - Tuo resoconto: ' + s.review.text.replace(/\n/g, ' ');
       L.push(line);
     });
     L.push('');

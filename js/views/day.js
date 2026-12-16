@@ -69,7 +69,10 @@
       '<input type="date" id="day-pick" value="' + date + '" aria-label="Scegli il giorno" style="width:auto">' +
       '<button class="btn icon" data-go="' + U.addDays(date, 1) + '" aria-label="Giorno successivo">' + ui.icon('right') + '</button>' +
       (date !== today ? '<button class="btn" data-go="' + today + '">Oggi</button>' : '') +
-      '<span class="spacer"></span><button class="btn" data-add>' + ui.icon('plus') + 'Aggiungi attività</button></div>';
+      '<span class="spacer"></span>' +
+      (acts.length ? '<button class="btn" data-cprompt title="Testo da mandare alla chat con Claude per compilare il registro di questo giorno">' + ui.icon('copy') + 'Prompt per Claude</button>' +
+        '<button class="btn" data-cimport title="Incolla la risposta di Claude: registro e simulazioni si compilano da soli">' + ui.icon('upload') + 'Incolla risposta di Claude</button>' : '') +
+      '<button class="btn" data-add>' + ui.icon('plus') + 'Aggiungi attività</button></div>';
 
     h += '<div class="card" style="margin-bottom:16px"><div class="row" style="align-items:flex-start">' +
       '<div style="flex:1;min-width:220px"><h2 style="font-size:20px">' + U.fmtDate(date, { long: true, year: true }) + '</h2>' +
@@ -112,6 +115,8 @@
     el.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => SOS.app.go('#/day/' + b.dataset.go)));
     el.querySelector('#day-pick').addEventListener('change', (e) => { if (U.isISODate(e.target.value)) SOS.app.go('#/day/' + e.target.value); });
     el.querySelector('[data-add]').addEventListener('click', () => SOS.forms.openAddActivity(date));
+    if (el.querySelector('[data-cprompt]')) el.querySelector('[data-cprompt]').addEventListener('click', () => SOS.claudeUI.openPrompt(date));
+    if (el.querySelector('[data-cimport]')) el.querySelector('[data-cimport]').addEventListener('click', () => SOS.claudeUI.openImport(date));
     el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => SOS.forms.quickStatus(b.dataset.id, b.dataset.quick)));
     el.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => SOS.forms.openLog(b.dataset.log)));
     el.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => SOS.forms.openPlanEdit(b.dataset.plan)));
