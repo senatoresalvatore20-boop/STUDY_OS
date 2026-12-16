@@ -104,5 +104,42 @@
     });
   }
 
-  SOS.claudeUI = { openPrompt, openImport };
+  /**
+   * Scheda "Fine giornata con Claude" (in Oggi e nella dashboard): il prompt preimpostato del giorno
+   * si copia con un tocco, si manda in chat, poi si incolla la risposta. Mostra a che punto è il registro.
+   */
+  function endOfDayCard(state, date, compact) {
+    const E = SOS.engine;
+    const acts = E.effective(state).byDate[date] || [];
+    if (!acts.length) return '';
+    const logged = acts.filter((a) => state.logs[a.id] && state.logs[a.id].status).length;
+    const fromClaude = acts.filter((a) => state.logs[a.id] && state.logs[a.id].source === 'claude').length;
+    const toGrade = acts.filter((a) => a.kind === 'simulazione').map((a) => SOS.sim.forActivity(state, a.id)).filter((s) => s && s.status === 'to_grade').length;
+    const status = fromClaude
+      ? '<span class="chip done">Inserito da Claude: ' + fromClaude + ' attività</span>'
+      : '<span class="chip">' + logged + ' di ' + acts.length + ' attività registrate</span>';
+    // compatta = dentro la scheda Oggi della dashboard (riga separata, senza istruzioni)
+    return (compact ? '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">' : '<div class="card" id="fine-giornata" style="margin-top:16px;border-color:var(--primary)">') +
+      '<div class="card-head"><' + (compact ? 'h3' : 'h2') + '>Fine giornata con Claude</' + (compact ? 'h3' : 'h2') + '>' + status +
+      (toGrade ? ' <span class="chip warn">simulazione da correggere</span>' : '') + '</div>' +
+      (compact ? '' : '<ol class="small" style="margin:0 0 12px 18px;line-height:1.7">' +
+        '<li><b>Copia il prompt</b>: è già pronto con le attività di oggi.</li>' +
+        '<li>Incollalo nella chat con Claude dove hai studiato oggi: Claude scrive il resoconto (stato, tempi, comprensione, note, voto e correzione della simulazione).</li>' +
+        '<li>Copia la risposta di Claude e premi <b>Incolla risposta</b>: il registro si aggiorna da solo.</li></ol>') +
+      '<div class="row tight"><button class="btn primary" data-eod-copy="' + date + '">' + ui().icon('copy') + '1 · Copia il prompt</button>' +
+      '<button class="btn" data-eod-import="' + date + '">' + ui().icon('upload') + '2 · Incolla risposta</button>' +
+      '<button class="btn ghost sm" data-eod-show="' + date + '">Vedi il testo</button></div></div>';
+  }
+  function bindEndOfDay(el) {
+    el.querySelectorAll('[data-eod-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const date = b.dataset.eodCopy;
+      const ok = await U.copyText(C().prompt(store().state, date));
+      if (ok) ui().toast('Prompt copiato: incollalo nella chat con Claude', 'ok');
+      else openPrompt(date); // copia bloccata dal browser: mostra il testo da copiare a mano
+    }));
+    el.querySelectorAll('[data-eod-import]').forEach((b) => b.addEventListener('click', () => openImport(b.dataset.eodImport)));
+    el.querySelectorAll('[data-eod-show]').forEach((b) => b.addEventListener('click', () => openPrompt(b.dataset.eodShow)));
+  }
+
+  SOS.claudeUI = { openPrompt, openImport, endOfDayCard, bindEndOfDay };
 })();

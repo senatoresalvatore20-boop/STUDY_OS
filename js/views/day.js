@@ -70,8 +70,7 @@
       '<button class="btn icon" data-go="' + U.addDays(date, 1) + '" aria-label="Giorno successivo">' + ui.icon('right') + '</button>' +
       (date !== today ? '<button class="btn" data-go="' + today + '">Oggi</button>' : '') +
       '<span class="spacer"></span>' +
-      (acts.length ? '<button class="btn" data-cprompt title="Testo da mandare alla chat con Claude per compilare il registro di questo giorno">' + ui.icon('copy') + 'Prompt per Claude</button>' +
-        '<button class="btn" data-cimport title="Incolla la risposta di Claude: registro e simulazioni si compilano da soli">' + ui.icon('upload') + 'Incolla risposta di Claude</button>' : '') +
+      (acts.length ? '<a class="btn" href="javascript:void 0" data-eod-jump title="Prompt preimpostato per Claude e incolla della risposta">' + ui.icon('copy') + 'Fine giornata con Claude</a>' : '') +
       '<button class="btn" data-add>' + ui.icon('plus') + 'Aggiungi attività</button></div>';
 
     h += '<div class="card" style="margin-bottom:16px"><div class="row" style="align-items:flex-start">' +
@@ -98,6 +97,7 @@
       h += '<div class="card">' + ui.emptyState(day && day.type !== 'studio' ? 'Nessuna attività pianificata per questo giorno.' : 'Nessuna attività in questo giorno.') + '</div>';
     } else {
       h += acts.map((a) => actCard(state, a, today)).join('');
+      h += SOS.claudeUI.endOfDayCard(state, date, false);
     }
     const cancelled = eff.cancelled.filter((a) => a.date === date);
     if (cancelled.length) h += '<p class="small muted" style="margin-top:12px">Tolte dal piano in questo giorno: ' + cancelled.map((a) => U.esc(a.title)).join(' · ') + ' (vedi sezione Piano).</p>';
@@ -115,8 +115,9 @@
     el.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => SOS.app.go('#/day/' + b.dataset.go)));
     el.querySelector('#day-pick').addEventListener('change', (e) => { if (U.isISODate(e.target.value)) SOS.app.go('#/day/' + e.target.value); });
     el.querySelector('[data-add]').addEventListener('click', () => SOS.forms.openAddActivity(date));
-    if (el.querySelector('[data-cprompt]')) el.querySelector('[data-cprompt]').addEventListener('click', () => SOS.claudeUI.openPrompt(date));
-    if (el.querySelector('[data-cimport]')) el.querySelector('[data-cimport]').addEventListener('click', () => SOS.claudeUI.openImport(date));
+    SOS.claudeUI.bindEndOfDay(el);
+    const jump = el.querySelector('[data-eod-jump]');
+    if (jump) jump.addEventListener('click', (e) => { e.preventDefault(); el.querySelector('#fine-giornata').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => SOS.forms.quickStatus(b.dataset.id, b.dataset.quick)));
     el.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => SOS.forms.openLog(b.dataset.log)));
     el.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => SOS.forms.openPlanEdit(b.dataset.plan)));

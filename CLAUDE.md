@@ -23,7 +23,8 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
 - I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
 - Test automatici: `tests/index.html` (46 test) da aprire nel browser, servito via http.
-- Fine giornata con Claude chat: in Oggi “Prompt per Claude” (core/claude.js → prompt) e “Incolla risposta di Claude”
+- Fine giornata con Claude chat: scheda “Fine giornata con Claude” in fondo a Oggi e nella dashboard
+  (ui/claude-ui.js → endOfDayCard): copia del prompt (core/claude.js → prompt) e “Incolla risposta”
   (JSON kind `studyos-giornata`: `attivita[]` per il registro, `simulazioni[]` con voto e resoconto → `sim.review`).
   Alla consegna di una simulazione del piano si va al registro dell'attività (riquadro voto e resoconto).
 - Modifiche al piano chieste in chat: mai toccare `plan-data.js` (trascrizione del PDF). Aggiungerle a

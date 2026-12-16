@@ -13,7 +13,7 @@
 <li>Finita un’attività, tocca <b>Completata</b>, <b>Parziale</b> o <b>Non completata</b>. “Completata” registra il tempo previsto; “Parziale” apre subito il registro.</li>
 <li>Tocca <b>Registro</b> per i dettagli: tempo effettivo, comprensione 1–5, difficoltà, note, argomenti da riprendere, esercizi non riusciti. Se cambi la data “Svolta il”, l’attività conta come recuperata.</li>
 <li>La sera apri <b>Ripasso</b>: trovi gli argomenti di 1, 3 e 7 giorni prima (regola del piano) e la coda ordinata per priorità.</li>
-<li><b>A fine giornata con Claude:</b> in Oggi tocca <b>Prompt per Claude</b>, copialo nella chat con Claude dove hai lavorato, poi copia la sua risposta (un blocco JSON) e usa <b>Incolla risposta di Claude</b>: vedi l’anteprima e confermi. Registro e simulazioni si compilano da soli.</li>
+<li><b>A fine giornata con Claude:</b> in fondo a Oggi (o nella dashboard) c’è la scheda <b>Fine giornata con Claude</b>: <b>1 · Copia il prompt</b>, incollalo nella chat con Claude dove hai lavorato, poi copia la sua risposta (un blocco JSON) e premi <b>2 · Incolla risposta</b>: vedi l’anteprima e confermi. Registro e simulazioni si compilano da soli.</li>
 <li>Ogni qualche giorno esporta un <b>backup</b> dalla sezione Dati.</li>
 </ol>
 

@@ -85,6 +85,7 @@
           (a.kind === 'simulazione' ? '<div class="row tight" style="margin-top:6px">' + SOS.simUI.actBlock(state, a) + '</div>' : '') + '</div>' + ui.statusChip(st) + '</div>';
       }).join('') + '</div>';
     }
+    h += SOS.claudeUI.endOfDayCard(state, today, true);
     h += '</div>';
 
     h += '<div class="card"><div class="card-head"><h2>Stato delle materie</h2></div><div class="stack" style="gap:18px">';
@@ -139,6 +140,7 @@
 
     el.innerHTML = h;
     SOS.simUI.bind(el);
+    SOS.claudeUI.bindEndOfDay(el);
     if (el.querySelector('#ch-sim')) SOS.charts.mount(el.querySelector('#ch-sim'), 'combo', SOS.simUI.chartSpec(state, 250));
 
     const rows = SOS.stats.daily(state, from, to, today);

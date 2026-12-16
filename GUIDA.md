@@ -103,9 +103,11 @@ da quello aperto con doppio clic su `index.html`.
      l'attività conta come *recuperata* e le ore vanno su quel giorno.
    - Se chiudi senza salvare, la **bozza** resta e te la ripropone alla riapertura.
 4. **A fine giornata, con Claude** (al posto di compilare tutto a mano):
-   - in **Oggi** tocca **Prompt per Claude** → **Copia prompt** e mandalo nella chat con Claude dove hai fatto
-     esercizi, correzioni e simulazione; il prompt contiene le attività del giorno con i loro ID e gli argomenti;
-   - Claude risponde con un blocco JSON: copialo, torna in **Oggi** → **Incolla risposta di Claude**;
+   - in fondo a **Oggi** (o nella scheda Oggi della dashboard) c'è la scheda **Fine giornata con Claude**;
+     in alto in Oggi il pulsante **Fine giornata con Claude** ti ci porta;
+   - **1 · Copia il prompt**: il prompt preimpostato del giorno (attività con i loro ID e argomenti) si copia con un tocco;
+     **Vedi il testo** lo mostra. Mandalo nella chat con Claude dove hai fatto esercizi, correzioni e simulazione;
+   - Claude risponde con un blocco JSON: copialo e premi **2 · Incolla risposta**;
    - vedi l'anteprima di cosa verrà scritto (stato, tempo, comprensione, note, argomenti da riprendere,
      esercizi non riusciti, voto e resoconto della simulazione) e premi **Inserisci nel registro**.
      Se aggiorna registrazioni già presenti te lo chiede, e prima salva un'istantanea dei dati.
