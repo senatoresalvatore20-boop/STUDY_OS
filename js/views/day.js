@@ -70,7 +70,6 @@
       '<button class="btn icon" data-go="' + U.addDays(date, 1) + '" aria-label="Giorno successivo">' + ui.icon('right') + '</button>' +
       (date !== today ? '<button class="btn" data-go="' + today + '">Oggi</button>' : '') +
       '<span class="spacer"></span>' +
-      (acts.length ? '<a class="btn" href="javascript:void 0" data-eod-jump title="Prompt preimpostato per Claude e incolla della risposta">' + ui.icon('copy') + 'Fine giornata con Claude</a>' : '') +
       '<button class="btn" data-add>' + ui.icon('plus') + 'Aggiungi attività</button></div>';
 
     h += '<div class="card" style="margin-bottom:16px"><div class="row" style="align-items:flex-start">' +
@@ -116,8 +115,6 @@
     el.querySelector('#day-pick').addEventListener('change', (e) => { if (U.isISODate(e.target.value)) SOS.app.go('#/day/' + e.target.value); });
     el.querySelector('[data-add]').addEventListener('click', () => SOS.forms.openAddActivity(date));
     SOS.claudeUI.bindEndOfDay(el);
-    const jump = el.querySelector('[data-eod-jump]');
-    if (jump) jump.addEventListener('click', (e) => { e.preventDefault(); el.querySelector('#fine-giornata').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => SOS.forms.quickStatus(b.dataset.id, b.dataset.quick)));
     el.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => SOS.forms.openLog(b.dataset.log)));
     el.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => SOS.forms.openPlanEdit(b.dataset.plan)));

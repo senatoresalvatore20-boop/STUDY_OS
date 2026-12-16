@@ -102,7 +102,6 @@ da quello aperto con doppio clic su `index.html`.
    - Se chiudi senza salvare, la **bozza** resta e te la ripropone alla riapertura.
 4. **A fine giornata, con Claude** (al posto di compilare tutto a mano):
    - in fondo a **Oggi** c'è la scheda **Fine giornata con Claude**;
-     in alto in Oggi il pulsante **Fine giornata con Claude** ti ci porta;
    - **1 · Copia il prompt**: il prompt preimpostato del giorno (attività con i loro ID e argomenti) si copia con un tocco;
      **Vedi il testo** lo mostra. Mandalo nella chat con Claude dove hai fatto esercizi, correzioni e simulazione;
    - Claude risponde con un blocco JSON: copialo e premi **2 · Incolla risposta**;
