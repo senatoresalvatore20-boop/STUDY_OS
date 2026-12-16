@@ -43,7 +43,8 @@
       '<div class="table-wrap" style="margin:10px 0"><table class="tbl"><thead><tr><th>Gruppo</th><th class="num">Tracce</th><th>Uso</th></tr></thead><tbody>' +
       SOS.PLAN.traceGroups.map((g) => '<tr><td>' + g.label + '</td><td class="num">' + g.count + '</td><td>' + U.esc(g.use) + '</td></tr>').join('') + '</tbody></table></div>';
     h += '<div class="table-wrap"><table class="tbl"><thead><tr><th>Traccia</th><th>Uso nel piano</th><th>Stato</th><th>Voto / esito</th></tr></thead><tbody>';
-    for (const t of E.TRACES) {
+    const traces = E.tracesOf(state);
+    for (const t of traces) {
       const tr = state.traces[t.id] || {};
       const uses = t.uses.map((u) => {
         const a = eff.byId[u.activityId] || E.originalById[u.activityId];
@@ -54,7 +55,7 @@
         '<td class="small">' + t.uses.length + (t.uses.length === 1 ? ' uso' : ' usi') + '</td>' +
         '<td><input type="text" data-trace="' + t.id + '" value="' + U.esc(tr.score || '') + '" placeholder="es. 18/30, Es.1 ok" style="min-width:140px"></td></tr>';
     }
-    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano nomina ' + E.TRACES.length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata.</p></div>';
+    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano (con le tue modifiche) nomina ' + traces.length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata.</p></div>';
     return h;
   }
 

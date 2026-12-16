@@ -133,11 +133,38 @@
   });
 
   // ------------------------------------------------------------------ archivio
-  test('Archivio: primo avvio senza dati dimostrativi, con le 2 richieste del 14/12', () => {
+  test('Archivio: primo avvio senza dati dimostrativi, con le richieste del 14/12 e del 16/12', () => {
     const st = newStore(); st.load();
     eq(Object.keys(st.state.logs).length, 0);
     eq(st.state.reviews.length, 0);
-    eq(st.state.modifications.map((m) => m.activity.date), ['2026-12-26', '2027-01-02']);
+    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1']);
+  });
+  test('Piano modificato: 16/12, Es.1 del 07/01/2019 e del 05/09/2019 sostituiti (originale intatto)', () => {
+    const id = '2026-12-16_1115_MR_esercizi';
+    const st = newStore(); st.load();
+    const a = E.effective(st.state).byId[id];
+    ok(a, 'attività degli esercizi del 16/12 trovata');
+    eq(a.traces.map((t) => t.id + ' ' + t.part), ['2022-07-06 Es.1', '2020-10-15 Es.1', '2019-11-27 Es.1', '2022-11-25 Es.1']);
+    eq(a.detail, 'Es.1 di 06/07/2022, 15/10/2020, 27/11/2019, 25/11/2022.');
+    eq(E.originalById[id].traces.map((t) => t.id), ['2019-01-07', '2019-09-05', '2019-11-27', '2022-11-25'], 'il piano originale non cambia');
+    // Catalogo delle tracce in Materie: segue il piano effettivo
+    const tr = Object.fromEntries(E.tracesOf(st.state).map((t) => [t.id, t]));
+    ok(tr['2020-10-15'] && tr['2020-10-15'].uses.some((u) => u.activityId === id), '15/10/2020 compare con l’uso del 16/12');
+    ok(tr['2022-07-06'].uses.some((u) => u.activityId === id && u.part === 'Es.1'), '06/07/2022: aggiunto l’Es.1 del 16/12');
+    ok(!tr['2019-09-05'].uses.some((u) => u.activityId === id), '05/09/2019 non più usato il 16/12');
+    // Chi ha già dati salvati (prima della richiesta) riceve la modifica una volta sola
+    const ad = SOS.storeFactory.memoryAdapter();
+    const old = SOS.storeFactory.createStore(ad); old.load();
+    old.update((s) => { s.modifications = s.modifications.filter((m) => m.id !== 'mod-setup-2026-12-16-es1'); }, null);
+    const again = SOS.storeFactory.createStore(ad); again.load();
+    eq(again.state.modifications.filter((m) => m.id === 'mod-setup-2026-12-16-es1').length, 1, 'aggiunta ai dati esistenti');
+    // Se la disattivi, resta disattivata
+    E.setReverted(again, 'mod-setup-2026-12-16-es1', true);
+    const third = SOS.storeFactory.createStore(ad); third.load();
+    const m = third.state.modifications.filter((x) => x.id === 'mod-setup-2026-12-16-es1');
+    eq(m.length, 1); ok(m[0].revertedAt, 'resta disattivata');
+    E._resetCache();
+    eq(E.effective(third.state).byId[id].traces[0].id, '2019-01-07', 'disattivata: torna il piano originale');
   });
   test('Archivio: i dati sopravvivono alla "chiusura" (ricarica dallo stesso supporto)', () => {
     const ad = SOS.storeFactory.memoryAdapter();
@@ -183,7 +210,7 @@
     eq(a.state.logs.p.minutes, 99);
     eq(a.state.logs.q.deleted, true);
     eq(a.state.logs.r.status, 'not_done');
-    eq(a.state.modifications.length, 2, 'modifiche iniziali non duplicate');
+    eq(a.state.modifications.length, 3, 'modifiche iniziali non duplicate');
   });
 
   // ------------------------------------------------------------------ piano modificato

@@ -74,24 +74,7 @@
       logs: {},            // activityId → registrazione
       reviews: [],         // ripassi svolti (sistema di ripetizione dilazionata)
       topicState: {},      // topicId → { color, importance, snoozeUntil, updatedAt }
-      modifications: [
-        {
-          id: 'mod-setup-2026-12-26', type: 'add', createdAt: now, updatedAt: now, createdBy: 'setup',
-          reason: 'Richiesta del 14/12/2026: “Il 26 mettimi giusto un 3 ore” con quello che il piano non ha messo negli altri giorni.',
-          activity: { id: 'add-2026-12-26-recupero', date: '2026-12-26', start: null, end: null, durationMin: 180,
-            timeNote: 'giorno di viaggio, orario libero', subject: 'MR', kind: 'simulazione',
-            title: 'Simulazione su una traccia 2023 di riserva (3 ore)',
-            detail: 'Le tracce 2023 sono la riserva del piano (solo 05/09/2023 e 17/10/2023 sono già usate il 22 dicembre). In alternativa: ripasso delle schede, come previsto dal piano per i giorni di viaggio.' },
-        },
-        {
-          id: 'mod-setup-2027-01-02', type: 'add', createdAt: now, updatedAt: now, createdBy: 'setup',
-          reason: 'Richiesta del 14/12/2026: il 2 gennaio “stessa cosa del 26”, circa 3 ore.',
-          activity: { id: 'add-2027-01-02-recupero', date: '2027-01-02', start: null, end: null, durationMin: 180,
-            timeNote: 'giorno di viaggio, orario libero', subject: 'MR', kind: 'simulazione',
-            title: 'Recupero di una simulazione saltata in montagna, oppure una traccia 2023 di riserva (3 ore)',
-            detail: 'Il piano prevede che una simulazione persa in montagna si recuperi il 2 gennaio al rientro. Se non ne hai persa nessuna, usa una traccia 2023 di riserva.' },
-        },
-      ],
+      modifications: setupModifications(now),
       drawings: {},        // T1..T8 → { topic, cad, paper, notes, updatedAt }
       verifications: {},   // id → { done, answer, updatedAt }
       traces: {},          // traceId → { score, notes, updatedAt }
@@ -109,10 +92,55 @@
     };
   }
 
+  /**
+   * Modifiche al piano chieste dall'utente fuori dall'app (in chat con Claude), registrate come
+   * modifiche normali: visibili in Piano, disattivabili e riattivabili. Sono nello stato iniziale
+   * e, per chi ha già dati, vengono aggiunte una sola volta da migrate() (in base all'id):
+   * se l'utente ne disattiva o elimina una, non torna.
+   */
+  function setupModifications(now) {
+    return [
+        {
+          id: 'mod-setup-2026-12-26', type: 'add', createdAt: now, updatedAt: now, createdBy: 'setup',
+          reason: 'Richiesta del 14/12/2026: “Il 26 mettimi giusto un 3 ore” con quello che il piano non ha messo negli altri giorni.',
+          activity: { id: 'add-2026-12-26-recupero', date: '2026-12-26', start: null, end: null, durationMin: 180,
+            timeNote: 'giorno di viaggio, orario libero', subject: 'MR', kind: 'simulazione',
+            title: 'Simulazione su una traccia 2023 di riserva (3 ore)',
+            detail: 'Le tracce 2023 sono la riserva del piano (solo 05/09/2023 e 17/10/2023 sono già usate il 22 dicembre). In alternativa: ripasso delle schede, come previsto dal piano per i giorni di viaggio.' },
+        },
+        {
+          id: 'mod-setup-2027-01-02', type: 'add', createdAt: now, updatedAt: now, createdBy: 'setup',
+          reason: 'Richiesta del 14/12/2026: il 2 gennaio “stessa cosa del 26”, circa 3 ore.',
+          activity: { id: 'add-2027-01-02-recupero', date: '2027-01-02', start: null, end: null, durationMin: 180,
+            timeNote: 'giorno di viaggio, orario libero', subject: 'MR', kind: 'simulazione',
+            title: 'Recupero di una simulazione saltata in montagna, oppure una traccia 2023 di riserva (3 ore)',
+            detail: 'Il piano prevede che una simulazione persa in montagna si recuperi il 2 gennaio al rientro. Se non ne hai persa nessuna, usa una traccia 2023 di riserva.' },
+        },
+        {
+          // Esercizi tematici delle 11:15 del 16/12 (Geometria delle masse I): cambiano 2 tracce su 4.
+          id: 'mod-setup-2026-12-16-es1', type: 'edit', createdAt: now, updatedAt: now, createdBy: 'setup',
+          activityId: '2026-12-16_1115_MR_esercizi',
+          reason: 'Richiesta del 16/12/2026: Es.1 del 07/01/2019 sostituito con Es.1 del 06/07/2022, Es.1 del 05/09/2019 sostituito con Es.1 del 15/10/2020.',
+          fields: {
+            detail: 'Es.1 di 06/07/2022, 15/10/2020, 27/11/2019, 25/11/2022.',
+            traces: [
+              { id: '2022-07-06', part: 'Es.1' }, { id: '2020-10-15', part: 'Es.1' },
+              { id: '2019-11-27', part: 'Es.1' }, { id: '2022-11-25', part: 'Es.1' },
+            ],
+          },
+        },
+      ];
+  }
+
   /** Completa uno stato caricato con le chiavi mancanti (versioni future dello schema). */
   function migrate(s, dev) {
     const d = defaultState(dev);
     for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k];
+    // Modifiche chieste in chat dopo il primo avvio: aggiunte una volta sola (mai se l'id c'è già,
+    // anche disattivata o eliminata). Vanno in coda, così si applicano dopo quelle già presenti.
+    if (Array.isArray(s.modifications)) {
+      for (const m of d.modifications) if (!s.modifications.some((x) => x.id === m.id)) s.modifications.push(m);
+    }
     s.settings = Object.assign({}, d.settings, s.settings || {});
     s.meta = Object.assign({}, d.meta, s.meta || {});
     if (!Array.isArray(s.settings.srIntervals) || !s.settings.srIntervals.length) s.settings.srIntervals = d.settings.srIntervals;

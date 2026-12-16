@@ -48,15 +48,25 @@
     if (y === 2025 && m <= 6) return 'G25A';
     return 'G2526';
   }
-  const traceMap = {};
-  for (const a of ORIGINAL) {
-    for (const t of a.traces) {
-      const [y, m, d] = t.id.split('-');
-      traceMap[t.id] = traceMap[t.id] || { id: t.id, label: d + '/' + m + '/' + y, group: traceGroup(t.id), uses: [] };
-      traceMap[t.id].uses.push({ activityId: a.id, date: a.date, part: t.part });
+  /** Catalogo delle tracce usate da un elenco di attività (originale o effettivo). */
+  function buildTraces(acts) {
+    const traceMap = {};
+    for (const a of acts) {
+      for (const t of a.traces || []) {
+        const [y, m, d] = t.id.split('-');
+        traceMap[t.id] = traceMap[t.id] || { id: t.id, label: d + '/' + m + '/' + y, group: traceGroup(t.id), uses: [] };
+        traceMap[t.id].uses.push({ activityId: a.id, date: a.date, part: t.part });
+      }
     }
+    return Object.values(traceMap).sort((a, b) => a.id.localeCompare(b.id));
   }
-  const TRACES = Object.values(traceMap).sort((a, b) => a.id.localeCompare(b.id));
+  const TRACES = buildTraces(ORIGINAL); // piano originale (sola lettura)
+  /** Tracce del piano effettivo: tiene conto delle modifiche (tracce sostituite, attività tolte o spostate). */
+  function tracesOf(state) {
+    const eff = effective(state);
+    if (!eff.traces) eff.traces = buildTraces(eff.list);
+    return eff.traces;
+  }
 
   // ---------- Piano effettivo ----------
   let cache = { key: null, value: null };
@@ -212,7 +222,7 @@
   }
 
   SOS.engine = {
-    ORIGINAL, originalById, TRACES, topicsById, subjectsById, examsById, dayByDate, phasesById,
+    ORIGINAL, originalById, TRACES, tracesOf, topicsById, subjectsById, examsById, dayByDate, phasesById,
     effective, logOf, statusOf, STATUS_LABEL, STATUS_VALUE, isRecovered, examsOf, upcomingExams,
     addModification, setReverted, describeMod, compare, phaseMinutes, cmpAct,
     _resetCache: () => { cache = { key: null, value: null }; },

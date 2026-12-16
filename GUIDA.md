@@ -122,9 +122,14 @@ da quello aperto con doppio clic su `index.html`.
   (Piano B, orale di Termodinamica dopo il 13, ecc.) sono descritti in Piano e si applicano a mano.
 
 ### Modifiche già presenti al primo avvio
-Le hai chieste tu il 14 dicembre; sono modifiche normali, disattivabili:
-- **sabato 26 dicembre**: 3 ore, simulazione su una traccia 2023 di riserva;
-- **sabato 2 gennaio**: 3 ore, recupero di una simulazione saltata in montagna oppure una traccia 2023 di riserva.
+Le hai chieste tu in chat; sono modifiche normali, disattivabili in **Piano**:
+- **sabato 26 dicembre** (14/12): 3 ore, simulazione su una traccia 2023 di riserva;
+- **sabato 2 gennaio** (14/12): 3 ore, recupero di una simulazione saltata in montagna oppure una traccia 2023 di riserva;
+- **mercoledì 16 dicembre** (16/12), esercizi delle 11:15: Es.1 del 07/01/2019 → Es.1 del 06/07/2022 ed
+  Es.1 del 05/09/2019 → Es.1 del 15/10/2020 (restano 27/11/2019 e 25/11/2022).
+
+Le modifiche chieste dopo il primo avvio arrivano da sole con l'aggiornamento dell'app, una volta sola:
+se ne disattivi una, resta disattivata.
 
 ---
 
@@ -257,7 +262,7 @@ Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 │   ├── ui/                 componenti, grafici, moduli di registrazione
 │   ├── views/              le sezioni dell'app (views/sim.js: timer e storico delle simulazioni)
 │   └── app.js              avvio e navigazione
-└── tests/index.html        test automatici (apri nel browser: 39 controlli)
+└── tests/index.html        test automatici (apri nel browser: 40 controlli)
 ```
 
 Per aggiornare l'app servita online dopo una modifica ai file, cambia `VERSION` in `sw.js`.
