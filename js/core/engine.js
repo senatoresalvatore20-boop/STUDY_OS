@@ -61,10 +61,19 @@
     return Object.values(traceMap).sort((a, b) => a.id.localeCompare(b.id));
   }
   const TRACES = buildTraces(ORIGINAL); // piano originale (sola lettura)
-  /** Tracce del piano effettivo: tiene conto delle modifiche (tracce sostituite, attività tolte o spostate). */
+  /**
+   * Tracce del piano effettivo: tiene conto delle modifiche (tracce sostituite, attività tolte o spostate).
+   * Le tracce del piano originale che non sono più in programma restano nell'elenco senza usi
+   * (removed: true), così il loro voto o esito si può ancora segnare (es. una traccia già svolta).
+   */
   function tracesOf(state) {
     const eff = effective(state);
-    if (!eff.traces) eff.traces = buildTraces(eff.list);
+    if (!eff.traces) {
+      const list = buildTraces(eff.list);
+      const have = new Set(list.map((t) => t.id));
+      for (const t of TRACES) if (!have.has(t.id)) list.push(Object.assign({}, t, { uses: [], removed: true }));
+      eff.traces = list.sort((a, b) => a.id.localeCompare(b.id));
+    }
     return eff.traces;
   }
 

@@ -129,6 +129,16 @@
             ],
           },
         },
+        {
+          // Simulazione delle 14:00 del 16/12: la traccia 10/01/2024 è già stata svolta.
+          id: 'mod-setup-2026-12-16-sim', type: 'edit', createdAt: now, updatedAt: now, createdBy: 'setup',
+          activityId: '2026-12-16_1400_MR_simulazione',
+          reason: 'Richiesta del 16/12/2026: la simulazione diagnostica del 10/01/2024 è già stata svolta, al suo posto la simulazione diagnostica completa del 03/11/2021.',
+          fields: {
+            title: 'Simulazione diagnostica completa del 03/11/2021',
+            traces: [{ id: '2021-11-03', part: 'completa' }],
+          },
+        },
       ];
   }
 

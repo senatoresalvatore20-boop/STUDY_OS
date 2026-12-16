@@ -51,11 +51,11 @@
         const st = a ? E.statusOf(state, a) : 'future';
         return '<a href="#/day/' + (a ? a.date : u.date) + '">' + U.fmtDate(a ? a.date : u.date) + '</a> · ' + U.esc(u.part) + ' ' + ui.statusChip(st);
       });
-      h += '<tr><td class="mono">' + t.label + '<div class="small faint">' + SOS.PLAN.traceGroups.find((g) => g.id === t.group).label + '</div></td><td class="small">' + uses.join('<br>') + '</td>' +
+      h += '<tr><td class="mono">' + t.label + '<div class="small faint">' + SOS.PLAN.traceGroups.find((g) => g.id === t.group).label + '</div></td><td class="small">' + (t.removed ? '<span class="faint">Non più nel piano (sostituita con una modifica)</span>' : uses.join('<br>')) + '</td>' +
         '<td class="small">' + t.uses.length + (t.uses.length === 1 ? ' uso' : ' usi') + '</td>' +
         '<td><input type="text" data-trace="' + t.id + '" value="' + U.esc(tr.score || '') + '" placeholder="es. 18/30, Es.1 ok" style="min-width:140px"></td></tr>';
     }
-    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano (con le tue modifiche) nomina ' + traces.length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata.</p></div>';
+    h += '</tbody></table></div><p class="small faint" style="margin-top:8px">Il piano (con le tue modifiche) nomina ' + traces.filter((t) => !t.removed).length + ' tracce su 65: le altre (soprattutto 2019–2023) sono riserva senza data assegnata.</p></div>';
     return h;
   }
 

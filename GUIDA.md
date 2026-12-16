@@ -127,6 +127,9 @@ Le hai chieste tu in chat; sono modifiche normali, disattivabili in **Piano**:
 - **sabato 2 gennaio** (14/12): 3 ore, recupero di una simulazione saltata in montagna oppure una traccia 2023 di riserva;
 - **mercoledì 16 dicembre** (16/12), esercizi delle 11:15: Es.1 del 07/01/2019 → Es.1 del 06/07/2022 ed
   Es.1 del 05/09/2019 → Es.1 del 15/10/2020 (restano 27/11/2019 e 25/11/2022).
+- **mercoledì 16 dicembre** (16/12), simulazione delle 14:00: la diagnostica completa del 10/01/2024 (già svolta)
+  è sostituita dalla diagnostica completa del **03/11/2021**. Il 10/01/2024 resta nella tabella delle tracce
+  in Materie, come “non più nel piano”, per segnarne il voto.
 
 Le modifiche chieste dopo il primo avvio arrivano da sole con l'aggiornamento dell'app, una volta sola:
 se ne disattivi una, resta disattivata.
@@ -262,7 +265,7 @@ Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 │   ├── ui/                 componenti, grafici, moduli di registrazione
 │   ├── views/              le sezioni dell'app (views/sim.js: timer e storico delle simulazioni)
 │   └── app.js              avvio e navigazione
-└── tests/index.html        test automatici (apri nel browser: 40 controlli)
+└── tests/index.html        test automatici (apri nel browser: 41 controlli)
 ```
 
 Per aggiornare l'app servita online dopo una modifica ai file, cambia `VERSION` in `sw.js`.

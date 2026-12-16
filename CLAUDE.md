@@ -22,7 +22,7 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   da solo in 1–2 minuti. Nome ed email dei commit sono impostati nella configurazione locale del repository.
 - I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
-- Test automatici: `tests/index.html` (40 test) da aprire nel browser, servito via http.
+- Test automatici: `tests/index.html` (41 test) da aprire nel browser, servito via http.
 - Modifiche al piano chieste in chat: mai toccare `plan-data.js` (trascrizione del PDF). Aggiungerle a
   `setupModifications()` in `js/core/store.js` con un id nuovo `mod-setup-…`: sono nello stato iniziale e
   `migrate()` le aggiunge una volta sola a chi ha già dati. Aggiornare GUIDA.md (sezione 4) e i test.

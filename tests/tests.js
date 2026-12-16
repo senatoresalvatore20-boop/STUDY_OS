@@ -137,7 +137,7 @@
     const st = newStore(); st.load();
     eq(Object.keys(st.state.logs).length, 0);
     eq(st.state.reviews.length, 0);
-    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1']);
+    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1', 'mod-setup-2026-12-16-sim']);
   });
   test('Piano modificato: 16/12, Es.1 del 07/01/2019 e del 05/09/2019 sostituiti (originale intatto)', () => {
     const id = '2026-12-16_1115_MR_esercizi';
@@ -165,6 +165,18 @@
     eq(m.length, 1); ok(m[0].revertedAt, 'resta disattivata');
     E._resetCache();
     eq(E.effective(third.state).byId[id].traces[0].id, '2019-01-07', 'disattivata: torna il piano originale');
+  });
+  test('Piano modificato: 16/12, simulazione diagnostica del 03/11/2021 al posto del 10/01/2024 (già svolta)', () => {
+    const id = '2026-12-16_1400_MR_simulazione';
+    const st = newStore(); st.load();
+    const a = E.effective(st.state).byId[id];
+    eq([a.date, a.start, a.end, a.kind], ['2026-12-16', '14:00', '16:45', 'simulazione'], 'stesso giorno e stesso orario');
+    eq(a.title, 'Simulazione diagnostica completa del 03/11/2021');
+    eq(a.traces, [{ id: '2021-11-03', part: 'completa' }]);
+    eq(E.originalById[id].traces[0].id, '2024-01-10', 'il piano originale non cambia');
+    const tr = Object.fromEntries(E.tracesOf(st.state).map((t) => [t.id, t]));
+    ok(tr['2021-11-03'].uses.some((u) => u.activityId === id), '03/11/2021 in programma il 16/12');
+    ok(tr['2024-01-10'] && tr['2024-01-10'].removed && !tr['2024-01-10'].uses.length, '10/01/2024 resta in elenco, non più in programma');
   });
   test('Archivio: i dati sopravvivono alla "chiusura" (ricarica dallo stesso supporto)', () => {
     const ad = SOS.storeFactory.memoryAdapter();
@@ -210,7 +222,7 @@
     eq(a.state.logs.p.minutes, 99);
     eq(a.state.logs.q.deleted, true);
     eq(a.state.logs.r.status, 'not_done');
-    eq(a.state.modifications.length, 3, 'modifiche iniziali non duplicate');
+    eq(a.state.modifications.length, 4, 'modifiche iniziali non duplicate');
   });
 
   // ------------------------------------------------------------------ piano modificato

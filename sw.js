@@ -5,7 +5,7 @@
  * Su GitHub Pages l'indirizzo di base (…github.io) è condiviso con le altre app dell'utente (LifeOS):
  * per questo all'attivazione si cancellano solo le cache "studyos-", mai quelle delle altre app.
  */
-const VERSION = 'studyos-v1.3.1';
+const VERSION = 'studyos-v1.3.2';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './assets/app.css', './assets/icon.svg', './assets/icon-180.png', './assets/icon-512.png',
   './js/core/util.js', './js/data/plan-data.js', './js/core/store.js', './js/core/engine.js', './js/core/review.js', './js/core/stats.js', './js/core/sim.js', './js/core/report.js',
