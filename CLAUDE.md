@@ -22,7 +22,7 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   da solo in 1–2 minuti. Nome ed email dei commit sono impostati nella configurazione locale del repository.
 - I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
-- Test automatici: `tests/index.html` (47 test) da aprire nel browser, servito via http.
+- Test automatici: `tests/index.html` (48 test) da aprire nel browser, servito via http.
 - Fine giornata con Claude chat: scheda “Fine giornata con Claude” solo in fondo a Oggi
   (ui/claude-ui.js → endOfDayCard): copia del prompt (core/claude.js → prompt) e “Incolla risposta”
   (JSON kind `studyos-giornata`: `attivita[]` per il registro, `simulazioni[]` con voto e resoconto → `sim.review`,

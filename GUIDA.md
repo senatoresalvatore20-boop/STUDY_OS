@@ -137,7 +137,11 @@ Le hai chieste tu in chat; sono modifiche normali, disattivabili in **Piano**:
   Es.1 del 05/09/2019 → Es.1 del 15/10/2020 (restano 27/11/2019 e 25/11/2022).
 - **mercoledì 16 dicembre** (16/12), simulazione delle 14:00: la diagnostica completa del 10/01/2024 (già svolta)
   è sostituita dalla diagnostica completa del **03/11/2021**. Il 10/01/2024 resta nella tabella delle tracce
-  in Materie, come “non più nel piano”, per segnarne il voto.
+  in Simulazioni, come “non più nel piano”, per segnarne il voto.
+- **giovedì 17 dicembre** (17/12), esercizi delle 11:15: tolto l'Es.1 del 02/12/2020 (già svolto);
+  restano 10/01/2020, 08/09/2025 e 18/06/2026.
+- **giovedì 17 dicembre** (17/12), simulazione delle 14:00: la traccia dell'11/07/2024 è sostituita da quella
+  dell'**08/04/2024**.
 
 Le modifiche chieste dopo il primo avvio arrivano da sole con l'aggiornamento dell'app, una volta sola:
 se ne disattivi una, resta disattivata.

@@ -133,11 +133,11 @@
   });
 
   // ------------------------------------------------------------------ archivio
-  test('Archivio: primo avvio senza dati dimostrativi, con le richieste del 14/12 e del 16/12', () => {
+  test('Archivio: primo avvio senza dati dimostrativi, con le richieste del 14/12, 16/12 e 17/12', () => {
     const st = newStore(); st.load();
     eq(Object.keys(st.state.logs).length, 0);
     eq(st.state.reviews.length, 0);
-    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1', 'mod-setup-2026-12-16-sim']);
+    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1', 'mod-setup-2026-12-16-sim', 'mod-setup-2026-12-17-es1', 'mod-setup-2026-12-17-sim']);
   });
   test('Piano modificato: 16/12, Es.1 del 07/01/2019 e del 05/09/2019 sostituiti (originale intatto)', () => {
     const id = '2026-12-16_1115_MR_esercizi';
@@ -177,6 +177,20 @@
     const tr = Object.fromEntries(E.tracesOf(st.state).map((t) => [t.id, t]));
     ok(tr['2021-11-03'].uses.some((u) => u.activityId === id), '03/11/2021 in programma il 16/12');
     ok(tr['2024-01-10'] && tr['2024-01-10'].removed && !tr['2024-01-10'].uses.length, '10/01/2024 resta in elenco, non più in programma');
+  });
+  test('Piano modificato: 17/12, tolto l’Es.1 del 02/12/2020 e simulazione dell’08/04/2024 al posto dell’11/07/2024', () => {
+    const st = newStore(); st.load();
+    const eff = E.effective(st.state);
+    const es = eff.byId['2026-12-17_1115_MR_esercizi'];
+    eq(es.traces.map((t) => t.id + ' ' + t.part), ['2020-01-10 Es.1', '2025-09-08 Es.1', '2026-06-18 Es.1']);
+    ok(!es.detail.includes('02/12/2020'), 'descrizione senza 02/12/2020');
+    const sim = eff.byId['2026-12-17_1400_MR_simulazione'];
+    eq([sim.date, sim.start, sim.kind, sim.title], ['2026-12-17', '14:00', 'simulazione', 'Simulazione a tempo della traccia dell’08/04/2024']);
+    eq(sim.traces, [{ id: '2024-04-08', part: 'completa' }]);
+    eq(E.originalById['2026-12-17_1400_MR_simulazione'].traces[0].id, '2024-07-11', 'il piano originale non cambia');
+    const tr = Object.fromEntries(E.tracesOf(st.state).map((t) => [t.id, t]));
+    ok(tr['2020-12-02'] && tr['2020-12-02'].removed, '02/12/2020 resta in elenco, non più in programma');
+    ok(tr['2024-04-08'].uses.some((u) => u.activityId === '2026-12-17_1400_MR_simulazione'), '08/04/2024 in programma il 17/12');
   });
   test('Archivio: i dati sopravvivono alla "chiusura" (ricarica dallo stesso supporto)', () => {
     const ad = SOS.storeFactory.memoryAdapter();
@@ -222,7 +236,7 @@
     eq(a.state.logs.p.minutes, 99);
     eq(a.state.logs.q.deleted, true);
     eq(a.state.logs.r.status, 'not_done');
-    eq(a.state.modifications.length, 4, 'modifiche iniziali non duplicate');
+    eq(a.state.modifications.length, 6, 'modifiche iniziali non duplicate');
   });
 
   // ------------------------------------------------------------------ piano modificato

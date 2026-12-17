@@ -140,6 +140,26 @@
             traces: [{ id: '2021-11-03', part: 'completa' }],
           },
         },
+        {
+          // Esercizi tematici delle 11:15 del 17/12 (Geometria delle masse II): tolto l'Es.1 del 02/12/2020.
+          id: 'mod-setup-2026-12-17-es1', type: 'edit', createdAt: now, updatedAt: now, createdBy: 'setup',
+          activityId: '2026-12-17_1115_MR_esercizi',
+          reason: 'Richiesta del 17/12/2026: la prova del 02/12/2020 è già stata svolta, tolta dagli esercizi (nessuna sostituzione indicata).',
+          fields: {
+            detail: 'Es.1 di 10/01/2020, 08/09/2025, 18/06/2026 (l’Es.2 di queste ultime due lo fai a gennaio).',
+            traces: [{ id: '2020-01-10', part: 'Es.1' }, { id: '2025-09-08', part: 'Es.1' }, { id: '2026-06-18', part: 'Es.1' }],
+          },
+        },
+        {
+          // Simulazione delle 14:00 del 17/12: traccia 11/07/2024 sostituita con 08/04/2024.
+          id: 'mod-setup-2026-12-17-sim', type: 'edit', createdAt: now, updatedAt: now, createdBy: 'setup',
+          activityId: '2026-12-17_1400_MR_simulazione',
+          reason: 'Richiesta del 17/12/2026: al posto della simulazione dell’11/07/2024, la simulazione dell’08/04/2024.',
+          fields: {
+            title: 'Simulazione a tempo della traccia dell’08/04/2024',
+            traces: [{ id: '2024-04-08', part: 'completa' }],
+          },
+        },
       ];
   }
 
