@@ -142,6 +142,17 @@ Le hai chieste tu in chat; sono modifiche normali, disattivabili in **Piano**:
   restano 10/01/2020, 08/09/2025 e 18/06/2026.
 - **giovedì 17 dicembre** (17/12), simulazione delle 14:00: la traccia dell'11/07/2024 è sostituita da quella
   dell'**08/04/2024**.
+- **Richiesta del 17/12 sera** (solo Meccanica; Termodinamica e Disegno non cambiano): tolte dal piano le tracce
+  e gli esercizi già svolti (vedi *Registro tracce svolte* in Simulazioni) e recuperi del 17/12:
+  - ven 18: Es.1 del 19/06/2019 → 09/09/2020, più l'Es.1 del 17/07/2023; la simulazione del 17/12 (16/02/2023
+    completa) si aggiunge a quella dell'11/03/2024. Orari: teoria 9–11, esercizi 11:15–13:30,
+    simulazioni 14:30–17:00 e 17:30–20:00, correzione 21–22, ripasso 22–22:30;
+  - sab 19 cinematica: 15/01/2021 e 27/04/2022 → 20/04/2021 e 06/12/2021; dom 20: Es.2 05/09/2022 → 16/03/2021;
+    lun 21: Es.2 16/02/2021 → 19/04/2023; mar 22: Es.2 05/09/2023 e 17/10/2023 → Es.2 15/03/2023 con reazione in O;
+  - simulazioni composte (Es.1 di una traccia + Es.2 di un'altra, 2h30): mar 22 (09/11/2023 + 02/09/2026),
+    mer 23 (19/04/2023 + 27/06/2023), dom 3 A (21/06/2021 + 17/07/2023), mer 6 B (16/03/2021 + 09/10/2026);
+  - mar 29: 10/03/2025 → 19/01/2023; dom 3 sera: Es.2 22/03/2022; mer 6 sera: impostazione dell'Es.2 del 15/10/2020;
+    gio 7: Es.1 di riserva del 20/04/2021; 26/12 e 2/01: la nuova riserva al posto delle tracce 2023 (finite).
 
 Le modifiche chieste dopo il primo avvio arrivano da sole con l'aggiornamento dell'app, una volta sola:
 se ne disattivi una, resta disattivata.
@@ -176,6 +187,20 @@ Dopo ogni ripasso: voto 4–5 → intervallo successivo; 3 → stesso intervallo
 Puoi **rimandare** un argomento di 1, 3 o 7 giorni.
 
 ---
+
+## 5 ter. Registro tracce svolte (Meccanica)
+
+In **Simulazioni → Registro tracce svolte** c'è, per ogni traccia, se l'Es.1 e l'Es.2 sono *svolti*,
+*iniziati* o *da confermare*. Regole:
+1. il piano non assegna mai una traccia o un esercizio già nel registro: se capita, nel registro del giorno
+   la traccia compare in giallo con **già svolta**;
+2. a parità di argomento si preferiscono le tracce più recenti;
+3. *simulazione composta* = Es.1 di una traccia + Es.2 di un'altra, a tempo come una simulazione normale (2h30);
+4. quando segni un'attività come **Completata**, i suoi esercizi entrano nel registro da soli (*Parziale* →
+   iniziato; "solo cinematica" e "impostazione" contano come iniziato). Gli esercizi fatti fuori piano li
+   aggiunge Claude con `tracce_svolte` nella risposta di fine giornata.
+
+In fondo al registro c'è la **riserva** (le tracce 2023 sono finite).
 
 ## 5 bis. Simulazioni d'esame
 

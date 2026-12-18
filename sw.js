@@ -5,10 +5,10 @@
  * Su GitHub Pages l'indirizzo di base (…github.io) è condiviso con le altre app dell'utente (LifeOS):
  * per questo all'attivazione si cancellano solo le cache "studyos-", mai quelle delle altre app.
  */
-const VERSION = 'studyos-v1.5.2';
+const VERSION = 'studyos-v1.6.0';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './assets/app.css', './assets/icon.svg', './assets/icon-180.png', './assets/icon-512.png',
-  './js/core/util.js', './js/data/plan-data.js', './js/core/store.js', './js/core/engine.js', './js/core/review.js', './js/core/stats.js', './js/core/sim.js', './js/core/report.js', './js/core/claude.js',
+  './js/core/util.js', './js/data/plan-data.js', './js/core/tracelog.js', './js/core/store.js', './js/core/engine.js', './js/core/review.js', './js/core/stats.js', './js/core/sim.js', './js/core/report.js', './js/core/claude.js',
   './js/ui/ui.js', './js/ui/charts.js', './js/ui/forms.js', './js/ui/claude-ui.js',
   './js/views/dashboard.js', './js/views/day.js', './js/views/calendar.js', './js/views/review.js', './js/views/sim.js','./js/views/stats.js', './js/views/subjects.js',
   './js/views/plan.js', './js/views/data.js', './js/views/guide.js', './js/app.js',

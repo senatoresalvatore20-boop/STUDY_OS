@@ -22,7 +22,7 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   da solo in 1–2 minuti. Nome ed email dei commit sono impostati nella configurazione locale del repository.
 - I dati dell'utente (localStorage) non passano da Git/GitHub: tra PC e iPad si spostano solo con il backup.
 - Guida completa per l'utente: `GUIDA.md` (e la sezione Guida nell'app, `js/views/guide.js`).
-- Test automatici: `tests/index.html` (48 test) da aprire nel browser, servito via http.
+- Test automatici: `tests/index.html` (50 test) da aprire nel browser, servito via http.
 - Fine giornata con Claude chat: scheda “Fine giornata con Claude” solo in fondo a Oggi
   (ui/claude-ui.js → endOfDayCard): copia del prompt (core/claude.js → prompt) e “Incolla risposta”
   (JSON kind `studyos-giornata`: `attivita[]` per il registro, `simulazioni[]` con voto e resoconto → `sim.review`,
@@ -48,6 +48,15 @@ Contesto per riprendere il lavoro in una nuova sessione (la cartella del progett
   (i dati `state.verifications` restano nel backup).
 - Tolte le sezioni Advisor e Metodo; il resoconto del periodo per Claude è una scheda in Dati e backup
   (`state.importedReports` resta nel backup, senza interfaccia).
+
+## Registro tracce svolte (17/12/2026, v1.6.0)
+- `js/core/tracelog.js`: elenco dato dallo studente (SEED, in `state.doneTraces`, aggiunto una volta da migrate con
+  `meta.tracelogSeed`), riserva (RESERVE), registro calcolato (seed + attività MR completate + simulazioni corrette),
+  `conflicts()` per l'avviso “già svolta” in Oggi. Claude aggiunge gli esercizi fuori piano con `tracce_svolte[]`.
+- Regole permanenti dello studente: mai assegnare una traccia/esercizio del registro; a parità di argomento le tracce
+  più recenti; "simulazione composta" = Es.1 di una + Es.2 di un'altra, 2h30; esercizio svolto → nel registro.
+- Le 19 modifiche del 17/12 sera sono in `setupModifications()` (helper `ed()`), solo Meccanica.
+  Da confermare con lo studente: 14/07/2025 (Es.1 ed Es.2), Es.2 del 27/04/2022, Es.1 del 14/01/2022.
 
 ## Stato al 15/12/2026
 - Funzioni: dashboard, registro giornaliero, calendario, ripasso dilazionato, simulazioni d'esame

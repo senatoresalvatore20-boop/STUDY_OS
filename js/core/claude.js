@@ -8,6 +8,7 @@
  * apply(store, obj)     scrive registro delle attività e simulazioni (voto + resoconto di Claude),
  *                       dopo un'istantanea dei dati.
  *
+ * "tracce_svolte" (esercizi delle prove fatti fuori dal piano) va nel Registro tracce svolte (core/tracelog.js).
  * "ripasso" (cosa ripassare, entro quanti giorni e come) va in state.reviewPlan e riempie la sezione
  * Ripasso; "ripassati" (argomenti ripassati oggi, con voto 1–5) registra i ripassi svolti.
  *
@@ -49,6 +50,7 @@
     }
     L.push('- "ripasso": gli argomenti che devo rivedere nei prossimi giorni (quelli andati male, incerti o da consolidare), con "tra_giorni" (1 = domani, 3, 7…) e "come": cosa rifare concretamente (es. "rifai l’Es.2 del 03/11/2021 senza appunti", "ripeti a voce la dimostrazione di Huygens"). Solo quello che serve davvero; se è andato tutto bene lascia l’elenco vuoto.');
     L.push('- "ripassati": gli argomenti dei ripassi in programma (elenco in fondo) che oggi ho effettivamente ripassato, con "voto" 1–5 su come è andato. Quelli non ripassati non metterli: restano in programma.');
+    if (subjects.includes('MR')) L.push('- "tracce_svolte": gli esercizi delle prove d’esame che ho fatto oggi FUORI dalle attività del giorno (aggiunti o al posto di altri), con "traccia" (GG/MM/AAAA), "esercizio" (Es.1, Es.2 o completa) ed "esito" (es. "10/15"). Quelli delle attività del giorno non servono: entrano da soli nel registro.');
     L.push('- Rispondi con un solo blocco ```json``` con questa struttura, senza testo fuori dal blocco:');
     L.push('');
     const example = {
@@ -58,6 +60,7 @@
       ripasso: [{ argomento: topics[0] ? topics[0].id : 'ID-ARGOMENTO', tra_giorni: 1, come: '…' }],
       ripassati: [{ argomento: 'ID-ARGOMENTO', voto: 4 }],
     };
+    if (subjects.includes('MR')) example.tracce_svolte = [{ traccia: 'GG/MM/AAAA', esercizio: 'Es.1', esito: '…' }];
     if (sims.length) {
       example.simulazioni = [{ attivita_id: sims[0].id, traccia: (sims[0].traces || []).map(trace).join(', ') || 'GG/MM/AAAA', minuti: 150, voto: 18, lode: false,
         punteggi: [{ esercizio: 'Es.1', punti: '…' }, { esercizio: 'Es.2', punti: '…' }], errore_principale: 'impostazione', comprensione: 3,
@@ -81,6 +84,12 @@
     L.push('Ripassi in programma (indicati nei giorni precedenti):');
     if (!open.length) L.push('- nessuno');
     for (const r of open) L.push('- ' + r.topicId + ' · entro il ' + U.fmtDate(r.due) + (r.how ? ' · ' + r.how : ''));
+    if (subjects.includes('MR') && SOS.tracelog) {
+      const reg = Object.values(SOS.tracelog.registry(state)).sort((a, b) => a.id.localeCompare(b.id));
+      const one = (r) => r.label + (r.es1 && r.es2 ? '' : r.es1 ? ' Es.1' : ' Es.2');
+      L.push('');
+      L.push('Registro tracce svolte di Meccanica (non propormele di nuovo): ' + (reg.length ? reg.map(one).join(', ') : 'nessuna') + '.');
+    }
     L.push('');
     L.push('Argomenti (ID → nome):');
     for (const t of topics) L.push('- ' + t.id + ' → ' + t.name);
@@ -187,8 +196,18 @@
       if (!tp.ids.length || q == null) { warnings.push('Ripassati: "' + txt(r.argomento) + '" senza argomento riconosciuto o voto 1–5, ignorato.'); continue; }
       reviewed.push({ topicId: tp.ids[0], quality: q });
     }
-    if (!logs.length && !sims.length && !plan.length && !reviewed.length) return { ok: false, error: 'La risposta non contiene dati da inserire.', warnings };
-    return { ok: true, date, logs, sims, plan, reviewed, warnings };
+    // Esercizi delle prove fatti fuori dal piano → Registro tracce svolte
+    const traces = [];
+    for (const r of Array.isArray(obj.tracce_svolte) ? obj.tracce_svolte : []) {
+      if (!r || typeof r !== 'object') continue;
+      const id = SOS.tracelog.idOf(r.traccia);
+      const part = SOS.tracelog.partInfo(txt(r.esercizio) || 'completa');
+      if (!id || !part.es.length) { warnings.push('Tracce svolte: "' + txt(r.traccia) + ' ' + txt(r.esercizio) + '" non riconosciuta, ignorata.'); continue; }
+      const esito = txt(r.esito);
+      traces.push({ id, es: part.es, status: 'svolto', note: esito ? txt(r.esercizio) + ' ' + esito + ' il ' + U.fmtDate(date) + '.' : '' });
+    }
+    if (!logs.length && !sims.length && !plan.length && !reviewed.length && !traces.length) return { ok: false, error: 'La risposta non contiene dati da inserire.', warnings };
+    return { ok: true, date, logs, sims, plan, reviewed, traces, warnings };
   }
 
   // ---------- scrittura ----------
@@ -243,6 +262,7 @@
         st.reviews.push(rev);
         SOS.review.closePlan(st, r.topicId, info.date, rev.id, now);
       }
+      if (info.traces.length) SOS.tracelog.addEntries(st, info.traces, now);
       // Nuove indicazioni: sostituiscono quelle aperte sullo stesso argomento e quelle date lo stesso giorno
       if (info.plan.length) {
         const topicsNew = new Set(info.plan.map((p) => p.topicId));

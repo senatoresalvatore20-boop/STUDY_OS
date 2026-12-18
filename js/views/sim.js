@@ -396,6 +396,24 @@
     });
   }
 
+  // ---------- registro tracce svolte (core/tracelog.js) ----------
+  function registryCard(st) {
+    const TL = SOS.tracelog;
+    const reg = Object.values(TL.registry(st)).sort((a, b) => a.id.localeCompare(b.id));
+    const cell = (x) => !x ? '<span class="faint">—</span>'
+      : '<span class="chip ' + (x.status === 'svolto' ? 'done' : x.status === 'iniziato' ? 'partial' : 'warn') + '" title="' + U.esc(x.from) + '">' + TL.STATUS_LABEL[x.status] + '</span>';
+    const toConfirm = reg.filter((r) => [r.es1, r.es2].some((x) => x && x.status === 'da_confermare'));
+    let h = '<details class="acc" style="margin-top:16px"><summary><b>Registro tracce svolte</b> <span class="chip">' + reg.length + ' tracce</span>' +
+      (toConfirm.length ? '<span class="chip warn">' + toConfirm.length + ' da confermare</span>' : '') + '</summary><div class="acc-body">' +
+      '<p class="small muted">Regola: il piano non assegna mai una traccia o un esercizio che è già qui. Quando segni come completata un’attività con delle tracce, i suoi esercizi entrano nel registro da soli; quelli fatti fuori piano li aggiunge Claude dalla risposta di fine giornata.</p>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>Traccia</th><th>Es.1</th><th>Es.2</th><th>Note</th></tr></thead><tbody>' +
+      reg.map((r) => '<tr><td class="mono">' + r.label + '</td><td>' + cell(r.es1) + '</td><td>' + cell(r.es2) + '</td><td class="small muted" style="max-width:320px">' + U.esc(r.note || '') + '</td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<h4 style="margin-top:14px">Riserva</h4><p class="small muted">Le tracce 2023 sono finite. ' + TL.RESERVE.map((r) => U.esc(r.part + ' del ' + TL.label(r.id) + (r.note ? ' (' + r.note + ')' : ''))).join(' · ') + '.</p>' +
+      '</div></details>';
+    return h;
+  }
+
   // ---------- tracce dello scritto (spostate qui dalla sezione Materie) ----------
   function tracesSection(st) {
     const E = SOS.engine;
@@ -465,6 +483,7 @@
             '<td style="white-space:nowrap"><button class="btn sm' + (s.status === 'to_grade' ? ' primary' : '') + '" data-simgrade="' + s.id + '">' + (s.status === 'to_grade' ? 'Inserisci voto' : s.activityId ? 'Registro' : 'Modifica') + '</button>' +
             '<button class="btn sm ghost" data-del="' + s.id + '" aria-label="Elimina">' + ui.icon('x') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>' : ui.emptyState('Nessuna simulazione ancora. Usa Start sulle attività di simulazione nel registro del giorno, oppure “Nuova simulazione libera”.')) + '</div>';
+    h += registryCard(st);
     h += tracesSection(st);
     el.innerHTML = h;
     SOS.charts.mount(el.querySelector('#sim-chart'), 'combo', chartSpec(st));

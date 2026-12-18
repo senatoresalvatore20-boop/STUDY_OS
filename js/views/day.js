@@ -17,7 +17,13 @@
     const nowMin = U.nowMinutes();
     const isNow = a.date === today && a.start && a.end && U.timeToMin(a.start) <= nowMin && nowMin < U.timeToMin(a.end);
     const pm = U.blockMinutes(a);
-    const traces = (a.traces || []).map((t) => '<span class="chip outline">Traccia ' + t.id.split('-').reverse().join('/') + (t.part !== 'completa' ? ' · ' + U.esc(t.part) : '') + '</span>').join('');
+    // Regola: mai assegnare un esercizio già nel Registro tracce svolte → avviso sulle attività ancora da fare
+    const done = !l && a.date >= today && SOS.tracelog ? SOS.tracelog.conflicts(state, a) : [];
+    const traces = (a.traces || []).map((t) => {
+      const c = done.filter((x) => x.id === t.id);
+      return '<span class="chip ' + (c.length ? 'warn' : 'outline') + '"' + (c.length ? ' title="Già nel Registro tracce svolte: ' + c.map((x) => x.es + ' ' + SOS.tracelog.STATUS_LABEL[x.status]).join(', ') + '"' : '') + '>Traccia ' +
+        t.id.split('-').reverse().join('/') + (t.part !== 'completa' ? ' · ' + U.esc(t.part) : '') + (c.length ? ' · già svolta' : '') + '</span>';
+    }).join('');
     const drawings = (a.drawings || []).map((d) => '<span class="chip outline">Tavola ' + d + '</span>').join('');
     const modNote = a.origin === 'added' ? '<span class="chip info">aggiunta</span>'
       : a.date !== a.originalDate ? '<span class="chip info">spostata dal ' + U.fmtDate(a.originalDate) + '</span>'

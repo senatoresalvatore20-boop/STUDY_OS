@@ -78,6 +78,7 @@
       drawings: {},        // T1..T8 → { topic, cad, paper, notes, updatedAt }
       verifications: {},   // id → { done, answer, updatedAt }
       traces: {},          // traceId → { score, notes, updatedAt }
+      doneTraces: SOS.tracelog ? SOS.tracelog.seedEntries(now) : {}, // Registro tracce svolte (core/tracelog.js)
       importedReports: [], // report importati (vecchia sezione Advisor, conservati)
       reviewPlan: [],      // ripassi indicati da Claude a fine giornata: { id, topicId, due, how, fromDate, doneAt, doneBy }
       simulations: [],     // simulazioni d'esame cronometrate (vedi core/sim.js)
@@ -88,7 +89,7 @@
         simGoal: null,                  // obiettivo di voto (linea nel grafico), impostabile
         updatedAt: now,
       },
-      meta: { lastBackupAt: null, lastSnapshotDay: null },
+      meta: { lastBackupAt: null, lastSnapshotDay: null, tracelogSeed: SOS.tracelog ? SOS.tracelog.SEED_ID : null },
       audit: [],
     };
   }
@@ -100,6 +101,11 @@
    * se l'utente ne disattiva o elimina una, non torna.
    */
   function setupModifications(now) {
+    // Aiuti per le modifiche del 17/12 (solo tracce di Meccanica): modifica "edit" di un'attività del piano
+    const T = (id, part) => ({ id, part });
+    const ed = (key, activityId, reason, fields) => ({ id: 'mod-setup-' + key, type: 'edit', createdAt: now, updatedAt: now, createdBy: 'setup',
+      activityId, reason: 'Richiesta del 17/12/2026: ' + reason, fields });
+    const RISERVA = 'Riserva (le tracce 2023 sono finite): Es.2 del 14/01/2022 completo; Es.1 di 23/07/2020, 11/02/2020, 24/06/2020, 18/07/2019, 26/10/2022, 15/06/2022, 17/02/2022, 08/09/2021, 19/07/2021.';
     return [
         {
           id: 'mod-setup-2026-12-26', type: 'add', createdAt: now, updatedAt: now, createdBy: 'setup',
@@ -160,6 +166,81 @@
             traces: [{ id: '2024-04-08', part: 'completa' }],
           },
         },
+        // ===== Richiesta del 17/12/2026: tracce di Meccanica già svolte e recuperi del 17 (solo Meccanica) =====
+        // Regola: non assegnare mai una traccia o un esercizio presente nel Registro tracce svolte (core/tracelog.js).
+        ed('2026-12-17-sim-recupero', '2026-12-17_1400_MR_simulazione',
+          'Il 17/12 la simulazione non è stata svolta: l’11/07/2024 era già fatta al tutorato. La sostituta, il 16/02/2023 completo, passa a venerdì 18 dopo la simulazione dell’11/03/2024.',
+          { date: '2026-12-18', start: '17:30', end: '20:00', title: 'Simulazione completa del 16/02/2023 (recupero del 17/12)',
+            detail: 'A tempo, 2h30. Recupero della simulazione del 17/12.', traces: [{ id: '2023-02-16', part: 'completa' }] }),
+        ed('2026-12-18-es1', '2026-12-18_1115_MR_esercizi',
+          'Es.1 del 19/06/2019 già fatto → Es.1 del 09/09/2020; in aggiunta l’Es.1 del 17/07/2023 (recupero del 17/12). Giornata lunga per scelta dello studente.',
+          { start: '11:15', end: '13:30',
+            detail: 'Es.1 di 09/09/2020 (cardioide, coordinate polari), 06/12/2021, 04/02/2019 (curva parametrica), 01/12/2025 (il suo Es.2 lo fai a gennaio) e, in aggiunta, 17/07/2023 (recupero del 17/12).',
+            traces: [T('2020-09-09', 'Es.1'), T('2021-12-06', 'Es.1'), T('2019-02-04', 'Es.1'), T('2025-12-01', 'Es.1'), T('2023-07-17', 'Es.1')] }),
+        ed('2026-12-18-sim-orario', '2026-12-18_1400_MR_simulazione',
+          'Venerdì 18 con due simulazioni da 2h30: la prima (11/03/2024) dalle 14:30 alle 17:00, dopo la pausa pranzo.',
+          { start: '14:30', end: '17:00' }),
+        ed('2026-12-18-correzione', '2026-12-18_1700_MR_correzione',
+          'Venerdì 18: correzione di entrambe le simulazioni dopo cena.',
+          { start: '21:00', end: '22:00', title: 'Correzione delle due simulazioni e registro errori' }),
+        ed('2026-12-18-ripasso', '2026-12-18_1800_MR_ripasso',
+          'Venerdì 18: il ripasso attivo passa a fine giornata, ridotto a 30 minuti per far stare le due simulazioni.',
+          { start: '22:00', end: '22:30' }),
+        ed('2026-12-19-cinematica', '2026-12-19_1115_MR_esercizi',
+          'Es.2 del 15/01/2021 e del 27/04/2022 già fatti → Es.2 del 20/04/2021 e del 06/12/2021.',
+          { detail: 'Solo cinematica di 8 Es.2 (gradi di libertà, posizioni dei punti di applicazione, velocità angolari, T): 11/02/2020, 24/06/2020, 09/09/2020, 20/04/2021, 06/12/2021, 14/01/2022, 15/06/2022, 26/10/2022.',
+            traces: ['2020-02-11', '2020-06-24', '2020-09-09', '2021-04-20', '2021-12-06', '2022-01-14', '2022-06-15', '2022-10-26'].map((id) => T(id, 'Es.2, solo cinematica')) }),
+        ed('2026-12-20-es2', '2026-12-20_1115_MR_esercizi',
+          'Es.2 del 05/09/2022 già fatto → Es.2 del 16/03/2021.',
+          { detail: 'Es.2 a 2 gradi di libertà di 19/06/2019, 18/07/2019, 06/07/2022, 16/03/2021.',
+            traces: [T('2019-06-19', 'Es.2'), T('2019-07-18', 'Es.2'), T('2022-07-06', 'Es.2'), T('2021-03-16', 'Es.2')] }),
+        ed('2026-12-21-es2', '2026-12-21_1115_MR_esercizi',
+          'Es.2 del 16/02/2021 già fatto → Es.2 del 19/04/2023 (riferimento rotante).',
+          { detail: 'Es.2 di 05/09/2019, 10/01/2020, 23/07/2020, 19/04/2023 (riferimento rotante), 19/07/2021.',
+            traces: [T('2019-09-05', 'Es.2'), T('2020-01-10', 'Es.2'), T('2020-07-23', 'Es.2'), T('2023-04-19', 'Es.2'), T('2021-07-19', 'Es.2')] }),
+        ed('2026-12-22-es2', '2026-12-22_1115_MR_esercizi',
+          'Es.2 del 05/09/2023 e del 17/10/2023 già fatti → Es.2 del 15/03/2023 con la reazione in O all’equilibrio.',
+          { detail: 'Es.2 del 15/03/2023 con la reazione in O all’equilibrio; poi riprendi 07/01/2019 e 04/02/2019 e calcola la reazione in O all’equilibrio.',
+            traces: [T('2023-03-15', 'Es.2 + reazione in O all’equilibrio'), T('2019-01-07', 'reazione in O all’equilibrio'), T('2019-02-04', 'reazione in O all’equilibrio')] }),
+        ed('2026-12-22-sim', '2026-12-22_1615_MR_simulazione',
+          'Simulazione del 07/02/2024 già fatta → simulazione composta: Es.1 del 09/11/2023 + Es.2 del 02/09/2026.',
+          { title: 'Simulazione composta: Es.1 del 09/11/2023 + Es.2 del 02/09/2026',
+            detail: 'A tempo come una simulazione normale (2h30). Es.2: reazione vincolare istantanea + legge oraria.',
+            traces: [T('2023-11-09', 'Es.1'), T('2026-09-02', 'Es.2')] }),
+        ed('2026-12-23-sim', '2026-12-23_1615_MR_simulazione',
+          'Simulazione dell’08/04/2024 già fatta (Es.1 il 17/12, Es.2 già visto) → simulazione composta: Es.1 del 19/04/2023 + Es.2 del 27/06/2023.',
+          { title: 'Simulazione composta: Es.1 del 19/04/2023 + Es.2 del 27/06/2023',
+            detail: 'A tempo come una simulazione normale (2h30). Es.2: rotolamento senza strisciare.',
+            traces: [T('2023-04-19', 'Es.1'), T('2023-06-27', 'Es.2')] }),
+        ed('2026-12-29-sim', '2026-12-29_0900_MR_simulazione',
+          'Traccia del 10/03/2025 già fatta → 19/01/2023 completa.',
+          { detail: 'Traccia del 19/01/2023, completa.', traces: [T('2023-01-19', 'completa')] }),
+        ed('2027-01-03-simA', '2027-01-03_0900_MR_simulazione',
+          'Traccia del 14/07/2025 già fatta (da confermare) → simulazione composta: Es.1 del 21/06/2021 + Es.2 del 17/07/2023.',
+          { title: 'Simulazione A, composta: Es.1 del 21/06/2021 + Es.2 del 17/07/2023',
+            detail: 'A tempo come una simulazione normale (2h30). Es.2: rotolamento.',
+            traces: [T('2021-06-21', 'Es.1'), T('2023-07-17', 'Es.2')] }),
+        ed('2027-01-03-sera', '2027-01-03_1910_MR_esercizi',
+          'Es.2 dell’08/09/2025 già fatto → Es.2 del 22/03/2022.',
+          { title: 'Es.2 del 22/03/2022 (35 minuti)', traces: [T('2022-03-22', 'Es.2')] }),
+        ed('2027-01-06-simB', '2027-01-06_1615_MR_simulazione',
+          'Traccia del 02/09/2026 (Es.1 già fatto) → simulazione composta: Es.1 del 16/03/2021 + Es.2 del 09/10/2026.',
+          { title: 'Simulazione B, composta: Es.1 del 16/03/2021 + Es.2 del 09/10/2026',
+            detail: 'A tempo come una simulazione normale (2h30). Il 09/10/2026 è la traccia più recente: per ultima.',
+            traces: [T('2021-03-16', 'Es.1'), T('2026-10-09', 'Es.2')] }),
+        ed('2027-01-06-sera', '2027-01-06_1910_MR_impostazione',
+          'Al posto di “una traccia 2023” (finite): impostazione rapida dell’Es.2 del 15/10/2020.',
+          { title: 'Impostazione rapida dell’Es.2 del 15/10/2020 (35 minuti)', detail: '', traces: [T('2020-10-15', 'Es.2, impostazione')] }),
+        ed('2027-01-07-riserva', '2027-01-07_0900_MR_ripasso',
+          'Es.1 di riserva del 7 gennaio: Es.1 del 20/04/2021.',
+          { detail: 'Es.1 di riserva: Es.1 del 20/04/2021. Materiale: documento, calcolatrice se ammessa, penne, righello, orologio.', traces: [T('2021-04-20', 'Es.1')] }),
+        ed('2026-12-26-riserva', 'add-2026-12-26-recupero',
+          'Le tracce 2023 sono finite: il 26/12 usa la nuova riserva.',
+          { title: 'Simulazione su tracce della riserva (3 ore)', detail: RISERVA + ' In alternativa: ripasso delle schede, come previsto dal piano per i giorni di viaggio.' }),
+        ed('2027-01-02-riserva', 'add-2027-01-02-recupero',
+          'Le tracce 2023 sono finite: il 2/01, se non c’è una simulazione da recuperare, usa la nuova riserva.',
+          { title: 'Recupero di una simulazione saltata in montagna, oppure tracce della riserva (3 ore)',
+            detail: 'Il piano prevede che una simulazione persa in montagna si recuperi il 2 gennaio al rientro. Se non ne hai persa nessuna: ' + RISERVA }),
       ];
   }
 
@@ -171,6 +252,12 @@
     // anche disattivata o eliminata). Vanno in coda, così si applicano dopo quelle già presenti.
     if (Array.isArray(s.modifications)) {
       for (const m of d.modifications) if (!s.modifications.some((x) => x.id === m.id)) s.modifications.push(m);
+    }
+    // Registro tracce svolte del 17/12: aggiunto una volta sola, senza toccare voci già presenti
+    if (SOS.tracelog && (!s.meta || s.meta.tracelogSeed !== SOS.tracelog.SEED_ID)) {
+      if (!s.doneTraces || typeof s.doneTraces !== 'object' || Array.isArray(s.doneTraces)) s.doneTraces = {};
+      for (const [id, v] of Object.entries(d.doneTraces)) if (!s.doneTraces[id]) s.doneTraces[id] = v;
+      s.meta = Object.assign({}, s.meta, { tracelogSeed: SOS.tracelog.SEED_ID });
     }
     s.settings = Object.assign({}, d.settings, s.settings || {});
     s.meta = Object.assign({}, d.meta, s.meta || {});
@@ -184,7 +271,7 @@
     if (!s || typeof s !== 'object') return ['Il contenuto non è un oggetto.'];
     if (typeof s.schema !== 'number') errs.push('Manca la versione dello schema.');
     if (s.schema > SCHEMA) errs.push('Il backup proviene da una versione più recente dell’app.');
-    for (const k of ['logs', 'topicState', 'drawings', 'verifications', 'traces']) {
+    for (const k of ['logs', 'topicState', 'drawings', 'verifications', 'traces', 'doneTraces']) {
       if (s[k] !== undefined && (typeof s[k] !== 'object' || Array.isArray(s[k]))) errs.push('Campo "' + k + '" non valido.');
     }
     for (const k of ['reviews', 'modifications', 'importedReports', 'simulations', 'reviewPlan']) {
@@ -214,6 +301,7 @@
     out.drawings = mergeMaps(a.drawings, b.drawings);
     out.verifications = mergeMaps(a.verifications, b.verifications);
     out.traces = mergeMaps(a.traces, b.traces);
+    out.doneTraces = mergeMaps(a.doneTraces, b.doneTraces);
     out.reviews = mergeArrays(a.reviews, b.reviews);
     out.modifications = mergeArrays(a.modifications, b.modifications);
     out.importedReports = mergeArrays(a.importedReports, b.importedReports);

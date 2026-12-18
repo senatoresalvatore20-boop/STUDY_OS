@@ -137,7 +137,9 @@
     const st = newStore(); st.load();
     eq(Object.keys(st.state.logs).length, 0);
     eq(st.state.reviews.length, 0);
-    eq(st.state.modifications.map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1', 'mod-setup-2026-12-16-sim', 'mod-setup-2026-12-17-es1', 'mod-setup-2026-12-17-sim']);
+    eq(st.state.modifications.slice(0, 6).map((m) => m.id), ['mod-setup-2026-12-26', 'mod-setup-2027-01-02', 'mod-setup-2026-12-16-es1', 'mod-setup-2026-12-16-sim', 'mod-setup-2026-12-17-es1', 'mod-setup-2026-12-17-sim']);
+    eq(st.state.modifications.length, 25, 'con le 19 modifiche del 17/12 alle tracce di Meccanica');
+    eq(E.effective(st.state).orphans.length, 0, 'tutte le modifiche trovano la loro attività');
   });
   test('Piano modificato: 16/12, Es.1 del 07/01/2019 e del 05/09/2019 sostituiti (originale intatto)', () => {
     const id = '2026-12-16_1115_MR_esercizi';
@@ -184,13 +186,66 @@
     const es = eff.byId['2026-12-17_1115_MR_esercizi'];
     eq(es.traces.map((t) => t.id + ' ' + t.part), ['2020-01-10 Es.1', '2025-09-08 Es.1', '2026-06-18 Es.1']);
     ok(!es.detail.includes('02/12/2020'), 'descrizione senza 02/12/2020');
+    // Poi (richiesta del 17/12 sera) la simulazione non svolta passa a venerdì 18 con il 16/02/2023
     const sim = eff.byId['2026-12-17_1400_MR_simulazione'];
-    eq([sim.date, sim.start, sim.kind, sim.title], ['2026-12-17', '14:00', 'simulazione', 'Simulazione a tempo della traccia dell’08/04/2024']);
-    eq(sim.traces, [{ id: '2024-04-08', part: 'completa' }]);
+    eq([sim.date, sim.start, sim.end, sim.kind, sim.originalDate], ['2026-12-18', '17:30', '20:00', 'simulazione', '2026-12-17']);
+    eq(sim.traces, [{ id: '2023-02-16', part: 'completa' }]);
     eq(E.originalById['2026-12-17_1400_MR_simulazione'].traces[0].id, '2024-07-11', 'il piano originale non cambia');
     const tr = Object.fromEntries(E.tracesOf(st.state).map((t) => [t.id, t]));
     ok(tr['2020-12-02'] && tr['2020-12-02'].removed, '02/12/2020 resta in elenco, non più in programma');
-    ok(tr['2024-04-08'].uses.some((u) => u.activityId === '2026-12-17_1400_MR_simulazione'), '08/04/2024 in programma il 17/12');
+  });
+  test('Registro tracce svolte: elenco del 17/12, regola “mai una traccia già fatta”, nuovo piano di Meccanica', () => {
+    const st = newStore(); st.load();
+    const C = SOS.claude;
+    const TL = SOS.tracelog;
+    const reg = TL.registry(st.state);
+    eq([reg['2024-04-08'].es1.status, reg['2024-04-08'].es2.status, reg['2022-07-06'].es1.status, reg['2025-07-14'].es1.status], ['svolto', 'svolto', 'iniziato', 'da_confermare']);
+    eq([reg['2023-06-27'].es1.status, reg['2023-06-27'].es2], ['svolto', null], 'solo Es.1');
+    eq(Object.keys(st.state.doneTraces).length, 32);
+    // Nessuna attività di Meccanica dal 18/12 in poi assegna un esercizio già nel registro
+    const eff = E.effective(st.state);
+    const bad = eff.list.filter((a) => a.subject === 'MR' && a.date >= '2026-12-18').filter((a) => TL.conflicts(st.state, a).length);
+    eq(bad.map((a) => a.id), []);
+    // Venerdì 18: teoria, cinque Es.1 e due simulazioni da 2h30, senza sovrapposizioni
+    const fri = eff.byDate['2026-12-18'];
+    eq(fri.map((a) => (a.start || '') + '-' + (a.end || '') + ' ' + a.kind), ['09:00-11:00 teoria', '11:15-13:30 esercizi', '14:30-17:00 simulazione', '17:30-20:00 simulazione', '21:00-22:00 correzione', '22:00-22:30 ripasso']);
+    eq(fri[1].traces.map((t) => t.id), ['2020-09-09', '2021-12-06', '2019-02-04', '2025-12-01', '2023-07-17']);
+    // Simulazioni composte
+    eq(eff.byId['2026-12-22_1615_MR_simulazione'].traces, [{ id: '2023-11-09', part: 'Es.1' }, { id: '2026-09-02', part: 'Es.2' }]);
+    eq(eff.byId['2026-12-23_1615_MR_simulazione'].traces, [{ id: '2023-04-19', part: 'Es.1' }, { id: '2023-06-27', part: 'Es.2' }]);
+    eq(eff.byId['2027-01-06_1615_MR_simulazione'].traces, [{ id: '2021-03-16', part: 'Es.1' }, { id: '2026-10-09', part: 'Es.2' }]);
+    eq(eff.byId['2026-12-29_0900_MR_simulazione'].traces, [{ id: '2023-01-19', part: 'completa' }]);
+    // Invariate
+    eq(eff.byId['2026-12-19_1400_MR_simulazione'].traces[0].id, '2024-09-09');
+    eq(eff.byId['2026-12-24_0900_MR_simulazione'].traces[0].id, '2024-10-28');
+    // Regola 4: un'attività completata entra nel registro da sola; una parziale come "iniziato"
+    st.update((s) => { s.logs['2026-12-22_1615_MR_simulazione'] = { status: 'done', completedOn: '2026-12-22', createdAt: U.nowISO(), updatedAt: U.nowISO() }; }, null);
+    st.update((s) => { s.logs['2026-12-19_1115_MR_esercizi'] = { status: 'done', completedOn: '2026-12-19', createdAt: U.nowISO(), updatedAt: U.nowISO() }; }, null);
+    const r2 = TL.registry(st.state);
+    eq([r2['2023-11-09'].es1.status, r2['2026-09-02'].es2.status], ['svolto', 'svolto']);
+    eq(r2['2021-04-20'].es2.status, 'iniziato', 'solo cinematica: non basta a dirlo svolto');
+    // Fuori piano, dalla risposta di Claude
+    C.apply(st, { app: 'STUDY OS', kind: 'studyos-giornata', date: '2026-12-18', tracce_svolte: [{ traccia: '23/07/2020', esercizio: 'Es.1', esito: '12/15' }] });
+    eq([TL.registry(st.state)['2020-07-23'].es1.status, st.state.doneTraces['2020-07-23'].note], ['svolto', 'Es.1 12/15 il ven 18 dic.']);
+    ok(C.prompt(st.state, '2026-12-19').includes('Registro tracce svolte di Meccanica') && C.prompt(st.state, '2026-12-19').includes('23/07/2020 Es.1'), 'il prompt elenca il registro');
+  });
+  test('Registro tracce svolte: chi ha già dati lo riceve una volta, senza perdere le voci sue', () => {
+    const ad = SOS.storeFactory.memoryAdapter();
+    const old = SOS.storeFactory.createStore(ad); old.load();
+    // Simula dati salvati prima dell'aggiornamento: niente registro e niente modifiche del 17/12 sera
+    old.update((s) => {
+      delete s.doneTraces; delete s.meta.tracelogSeed;
+      s.modifications = s.modifications.slice(0, 6);
+    }, null);
+    const st = SOS.storeFactory.createStore(ad); st.load();
+    eq(Object.keys(st.state.doneTraces).length, 32);
+    eq(st.state.modifications.length, 25);
+    E._resetCache();
+    eq(E.effective(st.state).byId['2026-12-17_1400_MR_simulazione'].traces[0].id, '2023-02-16', 'si applica dopo la modifica del 17/12 mattina');
+    // Una voce cambiata dall'utente resta com'è alle riaperture
+    st.update((s) => { s.doneTraces['2025-07-14'].es1 = 'svolto'; s.doneTraces['2025-07-14'].updatedAt = U.nowISO(); }, null);
+    const again = SOS.storeFactory.createStore(ad); again.load();
+    eq(again.state.doneTraces['2025-07-14'].es1, 'svolto');
   });
   test('Archivio: i dati sopravvivono alla "chiusura" (ricarica dallo stesso supporto)', () => {
     const ad = SOS.storeFactory.memoryAdapter();
@@ -236,7 +291,7 @@
     eq(a.state.logs.p.minutes, 99);
     eq(a.state.logs.q.deleted, true);
     eq(a.state.logs.r.status, 'not_done');
-    eq(a.state.modifications.length, 6, 'modifiche iniziali non duplicate');
+    eq(a.state.modifications.length, 25, 'modifiche iniziali non duplicate');
   });
 
   // ------------------------------------------------------------------ piano modificato

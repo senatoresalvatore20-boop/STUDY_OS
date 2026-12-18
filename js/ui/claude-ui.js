@@ -62,6 +62,10 @@
       h += '<div class="item small"><div style="flex:1"><b>Ripasso in programma</b>' + info.plan.map((p) =>
         '<div>' + topicName(p.topicId) + ' <span class="muted">· entro ' + U.fmtDate(p.due) + '</span>' + (p.how ? '<div class="faint">' + U.esc(p.how) + '</div>' : '') + '</div>').join('') + '</div></div>';
     }
+    if (info.traces && info.traces.length) {
+      h += '<div class="item small"><div style="flex:1"><b>Registro tracce svolte</b><div class="muted">' + info.traces.map((t) =>
+        U.esc(t.es.map((e) => e === 'es1' ? 'Es.1' : 'Es.2').join('+') + ' del ' + SOS.tracelog.label(t.id)) + (t.note ? ' <span class="faint">(' + U.esc(t.note) + ')</span>' : '')).join(' · ') + '</div></div></div>';
+    }
     if (info.reviewed.length) {
       h += '<div class="item small"><div style="flex:1"><b>Ripassati oggi</b><div class="muted">' + info.reviewed.map((r) => topicName(r.topicId) + ' ' + r.quality + '/5').join(' · ') + '</div></div></div>';
     }
